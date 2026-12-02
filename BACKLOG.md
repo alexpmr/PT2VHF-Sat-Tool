@@ -120,7 +120,7 @@
 - [x] Abertura com o banner "Powered by www.PT2VHF.com" (7 ferramentas), 10 s com contagem e fechamento automático.
 - [x] Binários com a versão no nome (EXE instalado, portátil, Linux e macOS); instalador remove EXEs antigos.
 - [x] Correções: rotor aparecia DESCONECTADO conectado; tecla RX ONLY não indicava o estado.
-- [ ] Pendente de confirmação do operador: leitura AZ 140° EL 175° do controlador (interpretada como flip → 320°/5°).
+- [x] Leitura AZ 140° EL 175° do controlador (interpretada como flip → 320°/5°): **direção correta, confirmado pelo operador em 02/12/2026**.
 - Detalhes de cada item em "Pendentes" (marcados **Feito (1.7.2)**).
 
 ## v1.7.1 — estilos de rádio, rotores, aparência, idiomas e acesso pela rede (11/11/2026)
@@ -182,6 +182,19 @@
 
 ## Pendentes
 
+- **Respostas do operador às perguntas da análise Reversa** (registrado em 02/12/2026; só registrar, implementar na
+  próxima versão pedida)
+  - [x] Rotor AZ 140° EL 175°: o flip para 320° / 5° estava na **direção correta**. Nada a mudar no `rotor.py`; marcar
+    como confirmado o item pendente da v1.7.2.
+  - [ ] Faixa UHF: a banda de 70 cm começa em **400 MHz**. Alinhar `profile.freq_band` (hoje 430–450 MHz) e
+    `transponder.BANDS` (hoje 420–450 MHz) para 400–450 MHz, com teste (ex.: downlink em 401/437 MHz cai em UHF).
+  - [ ] **Bloquear a segunda cópia do programa:** ao abrir de novo, não iniciar outra instância e trazer a janela já
+    aberta para a frente (hoje `app.py: main` cria o mutex mas não impede). Evita disputa de portas seriais, SDR e da
+    porta 8094 do painel web. Cuidar do OTA: o atualizador precisa conseguir abrir a versão nova depois que a antiga
+    fechar.
+  - [ ] **Aposentar o Windows 7:** distribuir só Windows 10/11 x64. Remover o ramo Win7-x86/PySide2 (código,
+    `requirements-win7.txt`, instalador, scripts de build, README e textos) sem afetar Linux/macOS.
+
 - **Achados da análise Reversa (27/11/2026)** (registrado em 27/11/2026; operador pediu "gere nova versão completa"
   após rodar o /reversa; specs em `_reversa_sdd/`, detalhes em `_reversa_sdd/gaps.md`)
   - [x] A1 · SDR: o gravador é pego sob o lock mas escrito fora dele em `SdrReceiver._process`; parar a gravação no meio
@@ -202,7 +215,7 @@
     rigctld liberam porta/socket na falha e o rigctld reabre a conexão depois de um timeout; Host conferido no painel
     só-localhost (421); User-Agent com a versão real; telemetria sem rede tenta de novo só após 10 min; config.user.toml
     fora do Git).
-  - Perguntas ao operador (sem implementar): leitura AZ 140° EL 175° do rotor; faixa UHF 420 vs 430 MHz; bloquear
+  - Perguntas ao operador (respondidas em 02/12/2026, ver o primeiro item): leitura AZ 140° EL 175° do rotor; faixa UHF 420 vs 430 MHz; bloquear
     segunda instância do programa; edição Windows 7 ainda suportada? (`_reversa_sdd/questions.md`)
 
 - **Atualizar frequências demorava horas ("SatNOGS: 14 de 12535 satélites", 6h40)** (registrado em 22/11/2026, relato do operador)
@@ -541,7 +554,7 @@
     O número grande agora mostra a mesma direção dos gauges (para onde a antena aponta); a leitura do controlador
     (até 450°/180°) fica no tooltip e em Configurações → Rotores. EL 175° é lida como flip (antena virada por cima:
     AZ 140+180 = 320°, EL 180−175 = 5°). Teste em `tests/test_v172_top_buttons.py`.
-  - [ ] Confirmar com o operador para onde a antena apontava fisicamente com a leitura AZ 140° EL 175°.
+  - [x] Confirmar com o operador para onde a antena apontava fisicamente com a leitura AZ 140° EL 175° — **direção correta (02/12/2026)**.
 
 - **Janela do AOS só com contagem regressiva** (registrado em 12/11/2026)
   - Pedido do operador: "quando um sat entrou em visada, apareceu uma janela perguntando se queria fazer. Troque
