@@ -300,5 +300,5 @@ def test_production_trust_anchor_only_and_no_private_keys_in_the_repository():
         if path.suffix in (".py", ".md", ".json", ".pem", ".key", ".txt", ".yml", ".yaml", ".ps1", ".cmd", ".iss",
                            ".toml", ".cfg", ".ini") and path.is_file():
             text = path.read_text(encoding="utf-8", errors="replace")
-            assert "PRIVATE KEY-----" not in text, name
+            assert "PRIVATE " + "KEY-----" not in text, name
         assert not name.endswith((".pem", ".key")), name
