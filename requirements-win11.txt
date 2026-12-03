@@ -10,3 +10,6 @@ pyrtlsdrlib==0.0.7
 satnogs-decoders==1.132.0
 aprslib==0.7.2
 psutil==6.1.1
+# PT2VHF Support (tela Apoie o projeto): verificação Ed25519 da configuração assinada e QR Code do Pix no aparelho.
+cryptography==46.0.3
+segno==1.6.6

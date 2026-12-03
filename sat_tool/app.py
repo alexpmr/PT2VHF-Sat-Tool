@@ -466,6 +466,15 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.version_btn.clicked.connect(lambda: self.request_update(manual=True))
         self.version_btn.setStyleSheet('background:#155a3e;border:1px solid #30a579;color:#e6fff4')
         header.addWidget(self.version_btn)
+        # PT2VHF Support: contribuição voluntária. Só abre por clique; nada é consultado antes disso.
+        from .support_dialog import BUTTON_TEXT as _SUPPORT_TEXT, BUTTON_TIP as _SUPPORT_TIP
+        self.support_button = QPushButton(_SUPPORT_TEXT)
+        self.support_button.setObjectName("supportButton")
+        self.support_button.setToolTip(_SUPPORT_TIP)
+        self.support_button.setAccessibleName("Apoie o projeto")
+        self.support_button.setStyleSheet('background:#5a2340;border:1px solid #c0587e;color:#ffe3ee;font-weight:700')
+        self.support_button.clicked.connect(self.open_support)
+        header.addWidget(self.support_button)
         self.summary = label("Dados orbitais não carregados")
         self.summary.setStyleSheet('color:#85aaba;font-size:11px')
         self.summary.setWordWrap(False)
@@ -1321,9 +1330,33 @@ class MainWindow(RotorUiMixin, QMainWindow):
         about_layout.addWidget(label("Elementos orbitais: CelesTrak OMM/TLE. Transponders e modos: SatNOGS (créditos e licenças nos provedores)."))
         about_layout.addWidget(label("Site oficial e downloads: https://www.pt2vhf.com/sat · Licença MIT"))
         btn=QPushButton("Verificar versão");btn.clicked.connect(lambda:self.request_update(manual=True))
-        about_layout.addWidget(btn);about_layout.addStretch()
+        about_layout.addWidget(btn)
+        about_layout.addWidget(label("O PT2VHF Sat Tool é 100% gratuito, sem publicidade e sem assinatura. "
+                                     "Contribuir é opcional e não muda nenhuma função do programa."))
+        self.about_support_button=QPushButton(self.support_button.text() if hasattr(self,"support_button") else "♥ Apoie o projeto")
+        self.about_support_button.setToolTip(self.support_button.toolTip())
+        self.about_support_button.clicked.connect(self.open_support)
+        about_layout.addWidget(self.about_support_button);about_layout.addStretch()
         root.addTab(about,"Sobre")
         self.statusBar().showMessage("PT2VHF Sat Tool | Mapa offline Natural Earth | CAT passivo · PTT não controlado | CelesTrak OMM / SatNOGS")
+
+    def open_support(self, *args):
+        """Tela "Apoie o projeto" (PT2VHF Support). Só por clique; qualquer falha deixa a tela como indisponível."""
+        from . import support_dialog
+        try:
+            if getattr(self, "support_service", None) is None:
+                self.support_service = support_dialog.create_service(self.config.dir / "support")
+        except Exception as exc:  # falha segura: o restante do programa segue normal
+            report_exception("PT2VHF Support", exc)
+            self.support_service = None
+        dialog = getattr(self, "support_dialog", None)
+        if dialog is None:
+            dialog = self.support_dialog = support_dialog.SupportDialog(self.support_service, self)
+        else:
+            dialog.refresh()
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
 
     def init_sdr_dock(self):
         """v1.4.0: painel acoplável SDR · Equipamentos RX/TX · Telemetria."""

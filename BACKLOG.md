@@ -1,3 +1,41 @@
+## Próxima versão (1.9.9, quando o operador pedir) — Apoie o projeto (PT2VHF Support)
+
+> Registrado em 02/12/2026 a pedido do operador. Porta para o Sat Tool o módulo publicado no PT2VHF Mesh Analyzer
+> v0.7.0 (tag `v0.7.0` de `alexpmr/PT2VHF-Mesh-Analyzer`, `mesh_analyzer/support/` e `docs/support/`), mesmo contrato,
+> mesma configuração assinada (`https://www.pt2vhf.com/api/support.json` + `.sig`) e mesma chave pública
+> (`key_id c166fd0e203c8a4c`). O programa segue 100% gratuito, sem publicidade, sem assinatura e sem nenhuma diferença
+> de funções entre quem contribui e quem não contribui. Não publicar versão sem pedido.
+
+- [x] Tela "Apoie o projeto" (Pix, Buy Me a Coffee, GitHub Sponsors) com botão ♥ no topo e na aba Sobre; nada é
+  consultado até o usuário abrir a tela, e a consulta roda em segundo plano.
+- [x] Download por HTTPS (cadeia e nome do servidor conferidos, TLS 1.2+, 8 s, sem redirecionamento, sem cookies, sem
+  identificador do aparelho; `support.json` até 16 KiB, `.sig` até 1 KiB; User-Agent `PT2VHF-Sat-Tool/<versão>`).
+- [x] Assinatura Ed25519 conferida sobre os bytes recebidos antes de ler o JSON; `key_id` na lista embutida e fora da
+  lista de revogadas; algoritmo fixo no código. Teste exige lista de confiáveis = só a chave de produção, revogadas vazia.
+- [x] JSON estrito (UTF-8 sem BOM, sem chave duplicada, sem float, sem null, profundidade ≤ 6, textos ≤ 512, sem
+  caracteres de controle/invisíveis) e esquema fechado (campo desconhecido recusado, datas UTC, CPF/CNPJ, nome ≤ 25,
+  cidade ≤ 15, valores, endereços exatos).
+- [x] Validade (`expires_at` no futuro, `issued_at` ≤ 4 h à frente, validade ≤ 366 dias) e versão (rollback e mesma
+  versão com conteúdo diferente recusados); cache e estado com gravação atômica.
+- [x] Falha de rede usa cache de até 24 h revalidado; falha de segurança desabilita, apaga o cache e bloqueia até nova
+  validação; sem chave embutida não acessa a rede; nova consulta após 1 h; recuo de 60 s dobrando até 1 h; em qualquer
+  falha "Contribuições temporariamente indisponíveis" e o programa segue normal.
+- [x] Links só por comparação exata (`https://github.com/sponsors/alexpmr`, `https://buymeacoffee.com/pt2vhf`,
+  `https://www.pt2vhf.com`), conferidos de novo ao abrir, no navegador padrão, com o nome do servidor ao lado.
+- [x] Pix Copia e Cola e QR Code gerados no aparelho (sem serviço externo), valores em Decimal, sugeridos + R$ 1,00 a
+  R$ 10.000,00 + valor livre; código idêntico ao de `mesh_analyzer/support/pix.py` (vetores de `test_support_pix.py`);
+  aviso do beneficiário sempre visível; copiar usa o código em memória; chave Pix fora dos logs.
+- [x] Textos nos 10 idiomas do programa; dado recebido só como texto puro; nada no painel web (acesso pela rede).
+- [x] Testes portados da referência + teste de interface (Qt offscreen) com configuração assinada por chave descartável;
+  suíte inteira local verde (499 passaram, 1 pulado já existente).
+- [ ] CI do PR verde e abrir a tela no programa **montado** (Windows) com acesso ao site e ver os meios publicados.
+- **Feito na branch `claude/project-thread-fpvhgr` (PR em rascunho, 02/12/2026), aguardando o pedido da versão 1.9.9:**
+  `sat_tool/support/` (porta do módulo), `sat_tool/support_dialog.py` (tela Qt), botões no topo e na aba Sobre,
+  traduções, `docs/support/README.md`, autoteste do binário (Ed25519 + QR) e testes `tests/test_support_*.py`.
+  A configuração publicada no site foi validada com a chave embutida (bytes baixados pelo navegador, conferidos pelo
+  módulo). Versão do programa **não** foi alterada.
+- [ ] Pendência do mantenedor: ler o QR Code no app do banco e conferir o nome do beneficiário.
+
 ## Escopo implementado na branch release/v1.3.18 — verificar CI e instalação real
 
 - [x] Botão CAT compacto verde/vermelho/âmbar, relógio UTC menor, topo e cartões RX/TX compactados; telemetria com altura mínima calculada pela fonte.
