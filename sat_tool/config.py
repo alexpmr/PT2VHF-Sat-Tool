@@ -4,7 +4,10 @@ import json, os, sys
 
 # v1.9.6: LUČA-1 (RS90S, NORAD 67287, SSTV) entra nos padrões por decisão do operador (22/11/2026).
 LUCA1_NORAD = "67287"
-DEFAULT_SATELLITES = ("25544", "27607", "40931", "7530", "24278", "44909", "59112", LUCA1_NORAD)
+# SO-131 = UNNE-1B = HADES-E2 (AMSAT-EA, NORAD 101101, repetidor FM 145,925 ↑ / 436,888 ↓ MHz) entra pelo NORAD
+# (operador, 07/12/2026): o nome na CelesTrak é "UNNE-1B (HADES-E2)", que a marcação pelo nome da v1.9.7 não achava.
+SO131_NORAD = "101101"
+DEFAULT_SATELLITES = ("25544", "27607", "40931", "7530", "24278", "44909", "59112", LUCA1_NORAD, SO131_NORAD)
 # v1.9.7 (operador, 22/11/2026): padrões conhecidos pelo nome; o NORAD é achado no catálogo baixado e o satélite
 # é marcado uma única vez (desmarcar depois é respeitado)
 DEFAULT_SATELLITE_NAMES = ("HADES-E2",)
@@ -42,6 +45,7 @@ DEFAULTS = {
     "cat_tracking_interval_s": 1, "cat_doppler_out_of_view": True,
     "cat_live_v137_migrated": True,
     "default_satellites_v1316_migrated": True, "luca1_default_v196_migrated": True,
+    "so131_default_migrated": True,
     "named_defaults_applied": [],
     "aos_alarm_enabled": True, "aos_alarm_sound": True,
     "aos_alarm_lead_seconds": 10, "aos_alarm_fired": [],
@@ -134,6 +138,17 @@ class Config:
                 if isinstance(current, list) and LUCA1_NORAD not in [str(n) for n in current]:
                     self.values["satellite_selection"] = [str(n) for n in current] + [LUCA1_NORAD]
                 self.values["luca1_default_v196_migrated"] = True
+                self.save()
+            # SO-131 (UNNE-1B/HADES-E2) marcado uma única vez nas seleções existentes; desmarcar depois não é revertido.
+            if not data.get("so131_default_migrated", False):
+                current = self.values.get("satellite_selection")
+                if isinstance(current, list) and SO131_NORAD not in [str(n) for n in current]:
+                    self.values["satellite_selection"] = [str(n) for n in current] + [SO131_NORAD]
+                # a marcação pelo nome "HADES-E2" (v1.9.7) é o mesmo satélite: não repetir depois
+                applied = [str(n) for n in (self.values.get("named_defaults_applied") or [])]
+                if "HADES-E2" not in applied:
+                    self.values["named_defaults_applied"] = applied + ["HADES-E2"]
+                self.values["so131_default_migrated"] = True
                 self.save()
             # v1.3.16: soma os satélites padrão à seleção existente uma única vez,
             # sem desmarcar nada; desmarcar depois não é revertido.

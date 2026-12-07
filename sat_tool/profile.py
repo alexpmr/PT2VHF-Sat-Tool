@@ -19,6 +19,7 @@ CANDIDATES = {
     "59112": {"modes": ("FM",), "note": "SONATE-2; confirmar status"},
     "24278": {"modes": ("SSB", "CW"), "note": "FO-29; confirmar status"},
     "39444": {"modes": ("SSB", "CW"), "note": "AO-73; confirmar status"},
+    "101101": {"modes": ("FM",), "note": "SO-131 (UNNE-1B); FM 145,925/436,888 MHz sem CTCSS"},
 }
 
 

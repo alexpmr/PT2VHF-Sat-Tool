@@ -182,6 +182,18 @@
 
 ## Pendentes
 
+- **SO-131 / UNNE-1B / HADES-E2 marcado por padrão** (registrado em 07/12/2026, pedido do operador: "Adicione este
+  satélite habilitado por default"; imagem da AMSAT-EA com o repetidor FM)
+  - Satélite da AMSAT-EA lançado em 01/10/2026, NORAD **101101** (seis dígitos, 2026-227CP), na CelesTrak como
+    "UNNE-1B (HADES-E2)". Repetidor FM sem CTCSS: subida 145,925 MHz, descida 436,888 MHz (memórias Doppler de RX
+    436,898/893/888/883/878). O SatNOGS já publica os transmissores (FM voz, AFSK 1200, CW e BPSK 200 em 436,888).
+  - Causa de não aparecer marcado: a v1.9.7 procurava o nome exato "HADES-E2", mas o catálogo traz
+    "UNNE-1B (HADES-E2)".
+  - **Feito (branch claude/project-thread-ji65qy, sem versão nova):** NORAD 101101 em DEFAULT_SATELLITES
+    (`SO131_NORAD`), seleções existentes ganham o SO-131 uma única vez (desmarcar depois é respeitado; a marcação pelo
+    nome HADES-E2 fica dada como aplicada), apelidos SO-131/UNNE-1B/HADES-E2 na busca e FM nos candidatos. Teste
+    tests/test_so131_default.py. Entra na próxima versão quando o operador pedir.
+
 - **Achados da análise Reversa (27/11/2026)** (registrado em 27/11/2026; operador pediu "gere nova versão completa"
   após rodar o /reversa; specs em `_reversa_sdd/`, detalhes em `_reversa_sdd/gaps.md`)
   - [x] A1 · SDR: o gravador é pego sob o lock mas escrito fora dele em `SdrReceiver._process`; parar a gravação no meio
