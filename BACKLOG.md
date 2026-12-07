@@ -220,6 +220,24 @@
 
 ## Pendentes
 
+- **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do
+  operador: "assinar os binários Windows deste projeto com o plano gratuito da SignPath Foundation, como fiz no APRS Client")
+  - [x] CI preparado: etapas de assinatura no `windows.yml` (EXE do programa e Portátil antes do Inno Setup; depois o
+    Setup), puladas sem os segredos `SIGNPATH_API_TOKEN`/`SIGNPATH_ORGANIZATION_ID` e em pull request; metadados de
+    produto/versão nos EXEs (`scripts/make_version_info.py`, `VersionInfo*` no `setup.iss`); configuração de artefato em
+    `.signpath/artifact-configuration.xml`; testes em `tests/test_signpath_ci.py`.
+  - [x] "Code signing policy" no README e na página /sat do site (PR no PT2VHF-Site).
+  - [ ] Privacidade (condição "Respect user privacy"): o indicativo vai para www.pt2vhf.com (`update.php?call=`) **ligado
+    por padrão** e a consulta de versão a cada 15 min também. A SignPath exige a) política de privacidade publicada,
+    b) mostrada durante a instalação (ex.: `InfoBeforeFile` no Inno Setup) e c) opção no instalador para desligar
+    (ex.: tarefa "Informar meu indicativo à lista de usuários" que grava `share_callsign`). Hoje só há a opção em Configurações.
+  - [ ] Página de política de privacidade do SAT Tool no site (a `privacidade.html` atual é só do APRS Client).
+  - [ ] Driver RTL-SDR: o `wdi-simple --stealth-cert` instala um certificado autoassinado no repositório confiável do
+    Windows; deixar isso explícito na tarefa do instalador (condição "Announce system changes").
+  - [ ] MFA no GitHub e na SignPath para todos da equipe.
+  - [ ] Enviar signpath.org/apply (depois do merge do PR do site) e, aprovado, configurar app.signpath.io e os segredos.
+  - [ ] Primeira versão assinada: aprovar os dois pedidos de assinatura por release (EXEs e depois Setup) em app.signpath.io.
+
 - **Versão 1.9.9 gerada em 07/12/2026** (pedido do operador: "Gerar 1.9.9 agora"): SO-131 padrão, uma cópia só, tela
   Apoie o projeto (PR #45), UHF a partir de 400 MHz, Windows 7 aposentado, Graphify (PR #44). Pendências de campo
   continuam no roteiro docs/homologacao-campo.md.
