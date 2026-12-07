@@ -1,0 +1,7 @@
+.claude/
+.agents/
+.reversa/
+_reversa_sdd/
+graphify-out/
+installer/
+assets/
