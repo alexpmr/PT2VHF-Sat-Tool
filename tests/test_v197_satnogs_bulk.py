@@ -73,7 +73,8 @@ def test_luca1_default_and_migration(tmp_path):
     from sat_tool.config import Config, DEFAULT_SATELLITES
     assert "67287" in DEFAULT_SATELLITES and "luca1" in catalog.satellite_search_text("67287", {"OBJECT_NAME": "X"})
     (tmp_path / "settings.json").write_text(json.dumps({"satellite_selection": ["25544"],
-                                                      "default_satellites_v1316_migrated": True}), encoding="utf-8")
+                                                      "default_satellites_v1316_migrated": True,
+                                                      "so131_default_migrated": True}), encoding="utf-8")
     cfg = Config(tmp_path)
     assert cfg.values["satellite_selection"] == ["25544", "67287"]
     cfg.values["satellite_selection"] = ["25544"]; cfg.save()

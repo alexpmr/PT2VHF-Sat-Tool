@@ -11,10 +11,7 @@ from __future__ import annotations
 from .lcd import (QColor, QImage, QPen, QPointF, QRectF, DISPLAY_KEYS, MODEL_THEMES, LcdState, _Digital, _Matrix,
                   _Seven, countdown_text, freq_parts, sides, smeter_text)
 
-try:
-    from PySide6.QtGui import QFont, QFontMetricsF, QLinearGradient, QPolygonF
-except ImportError:  # pragma: no cover
-    from PySide2.QtGui import QFont, QFontMetricsF, QLinearGradient, QPolygonF
+from PySide6.QtGui import QFont, QFontMetricsF, QLinearGradient, QPolygonF
 
 SCOPE_MODELS = ("ic706", "ic7100", "ft991", "ic9700", "ic705")
 KEY_LABELS = dict(DISPLAY_KEYS)

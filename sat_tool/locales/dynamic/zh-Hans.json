@@ -152,7 +152,7 @@
 "自动 CAT 启用且 CAT 已连接时始终跟踪多普勒（包括地平线下）。需要 SAT ON、最新星历和有效跨波段配置",
 "从不触发 PTT。",
 "TS-2000 CAT 控制",
-"发行: Windows 10/11 x64（安装版和便携版）、Linux x64 和 macOS Apple Silicon。Win7 已暂停。",
+"发行: Windows 10/11 x64（安装版和便携版）、Linux x64 和 macOS Apple Silicon。",
 "官网和下载: https://www.pt2vhf.com/sat",
 "MIT 许可证",
 "自动 CAT 已启用",

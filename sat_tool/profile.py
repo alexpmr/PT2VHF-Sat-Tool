@@ -19,6 +19,7 @@ CANDIDATES = {
     "59112": {"modes": ("FM",), "note": "SONATE-2; confirmar status"},
     "24278": {"modes": ("SSB", "CW"), "note": "FO-29; confirmar status"},
     "39444": {"modes": ("SSB", "CW"), "note": "AO-73; confirmar status"},
+    "101101": {"modes": ("FM",), "note": "SO-131 (UNNE-1B); FM 145,925/436,888 MHz sem CTCSS"},
 }
 
 
@@ -48,7 +49,7 @@ def freq_band(hz):
     hz = int(hz)
     if 144_000_000 <= hz <= 148_000_000:
         return "VHF"
-    if 430_000_000 <= hz <= 450_000_000:
+    if 400_000_000 <= hz <= 450_000_000:   # operador (02/12/2026): 70 cm começa em 400 MHz
         return "UHF"
     if 1_240_000_000 <= hz <= 1_300_000_000:
         return "23cm"

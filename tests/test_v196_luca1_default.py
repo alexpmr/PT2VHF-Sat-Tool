@@ -11,7 +11,8 @@ def test_new_install_has_luca1(tmp_path):
 
 def test_existing_selection_gains_luca1_once_without_unchecking_anything(tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({
-        "satellite_selection": ["25544", "43017"], "default_satellites_v1316_migrated": True}))
+        "satellite_selection": ["25544", "43017"], "default_satellites_v1316_migrated": True,
+        "so131_default_migrated": True}))
     cfg = Config(tmp_path)
     assert cfg.values["satellite_selection"] == ["25544", "43017", "67287"]
     cfg.values["satellite_selection"] = ["25544"]          # operador desmarca depois

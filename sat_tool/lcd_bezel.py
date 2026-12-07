@@ -13,14 +13,9 @@ from __future__ import annotations
 import math
 import random
 
-try:
-    from PySide6.QtGui import (QColor, QConicalGradient, QFont, QImage, QLinearGradient, QPainter,
-                               QPainterPath, QPen, QRadialGradient, QBrush)
-    from PySide6.QtCore import QPointF, QRectF, Qt
-except ImportError:  # PySide2
-    from PySide2.QtGui import (QColor, QConicalGradient, QFont, QImage, QLinearGradient, QPainter,
-                               QPainterPath, QPen, QRadialGradient, QBrush)
-    from PySide2.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import (QColor, QConicalGradient, QFont, QImage, QLinearGradient, QPainter,
+                           QPainterPath, QPen, QRadialGradient, QBrush)
+from PySide6.QtCore import QPointF, QRectF, Qt
 
 # teclas da moldura: (código do clique, texto, legenda secundária)
 BEZEL_KEYS = (("swap", "A/B", "MAIN↔SUB"), ("rxonly", "RX ONLY", ""), ("type", "TIPO", "DISPLAY"),

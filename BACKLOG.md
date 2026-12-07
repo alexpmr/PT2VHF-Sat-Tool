@@ -1,3 +1,41 @@
+## v1.9.9 (07/12/2026) — Apoie o projeto (PT2VHF Support)
+
+> Registrado em 02/12/2026 a pedido do operador. Porta para o Sat Tool o módulo publicado no PT2VHF Mesh Analyzer
+> v0.7.0 (tag `v0.7.0` de `alexpmr/PT2VHF-Mesh-Analyzer`, `mesh_analyzer/support/` e `docs/support/`), mesmo contrato,
+> mesma configuração assinada (`https://www.pt2vhf.com/api/support.json` + `.sig`) e mesma chave pública
+> (`key_id c166fd0e203c8a4c`). O programa segue 100% gratuito, sem publicidade, sem assinatura e sem nenhuma diferença
+> de funções entre quem contribui e quem não contribui. Não publicar versão sem pedido.
+
+- [x] Tela "Apoie o projeto" (Pix, Buy Me a Coffee, GitHub Sponsors) com botão ♥ no topo e na aba Sobre; nada é
+  consultado até o usuário abrir a tela, e a consulta roda em segundo plano.
+- [x] Download por HTTPS (cadeia e nome do servidor conferidos, TLS 1.2+, 8 s, sem redirecionamento, sem cookies, sem
+  identificador do aparelho; `support.json` até 16 KiB, `.sig` até 1 KiB; User-Agent `PT2VHF-Sat-Tool/<versão>`).
+- [x] Assinatura Ed25519 conferida sobre os bytes recebidos antes de ler o JSON; `key_id` na lista embutida e fora da
+  lista de revogadas; algoritmo fixo no código. Teste exige lista de confiáveis = só a chave de produção, revogadas vazia.
+- [x] JSON estrito (UTF-8 sem BOM, sem chave duplicada, sem float, sem null, profundidade ≤ 6, textos ≤ 512, sem
+  caracteres de controle/invisíveis) e esquema fechado (campo desconhecido recusado, datas UTC, CPF/CNPJ, nome ≤ 25,
+  cidade ≤ 15, valores, endereços exatos).
+- [x] Validade (`expires_at` no futuro, `issued_at` ≤ 4 h à frente, validade ≤ 366 dias) e versão (rollback e mesma
+  versão com conteúdo diferente recusados); cache e estado com gravação atômica.
+- [x] Falha de rede usa cache de até 24 h revalidado; falha de segurança desabilita, apaga o cache e bloqueia até nova
+  validação; sem chave embutida não acessa a rede; nova consulta após 1 h; recuo de 60 s dobrando até 1 h; em qualquer
+  falha "Contribuições temporariamente indisponíveis" e o programa segue normal.
+- [x] Links só por comparação exata (`https://github.com/sponsors/alexpmr`, `https://buymeacoffee.com/pt2vhf`,
+  `https://www.pt2vhf.com`), conferidos de novo ao abrir, no navegador padrão, com o nome do servidor ao lado.
+- [x] Pix Copia e Cola e QR Code gerados no aparelho (sem serviço externo), valores em Decimal, sugeridos + R$ 1,00 a
+  R$ 10.000,00 + valor livre; código idêntico ao de `mesh_analyzer/support/pix.py` (vetores de `test_support_pix.py`);
+  aviso do beneficiário sempre visível; copiar usa o código em memória; chave Pix fora dos logs.
+- [x] Textos nos 10 idiomas do programa; dado recebido só como texto puro; nada no painel web (acesso pela rede).
+- [x] Testes portados da referência + teste de interface (Qt offscreen) com configuração assinada por chave descartável;
+  suíte inteira local verde (499 passaram, 1 pulado já existente).
+- [ ] CI do PR verde e abrir a tela no programa **montado** (Windows) com acesso ao site e ver os meios publicados.
+- **Feito na branch `claude/project-thread-fpvhgr` (PR em rascunho, 02/12/2026), aguardando o pedido da versão 1.9.9:**
+  `sat_tool/support/` (porta do módulo), `sat_tool/support_dialog.py` (tela Qt), botões no topo e na aba Sobre,
+  traduções, `docs/support/README.md`, autoteste do binário (Ed25519 + QR) e testes `tests/test_support_*.py`.
+  A configuração publicada no site foi validada com a chave embutida (bytes baixados pelo navegador, conferidos pelo
+  módulo). Versão do programa **não** foi alterada.
+- [ ] Pendência do mantenedor: ler o QR Code no app do banco e conferir o nome do beneficiário.
+
 ## Escopo implementado na branch release/v1.3.18 — verificar CI e instalação real
 
 - [x] Botão CAT compacto verde/vermelho/âmbar, relógio UTC menor, topo e cartões RX/TX compactados; telemetria com altura mínima calculada pela fonte.
@@ -120,7 +158,7 @@
 - [x] Abertura com o banner "Powered by www.PT2VHF.com" (7 ferramentas), 10 s com contagem e fechamento automático.
 - [x] Binários com a versão no nome (EXE instalado, portátil, Linux e macOS); instalador remove EXEs antigos.
 - [x] Correções: rotor aparecia DESCONECTADO conectado; tecla RX ONLY não indicava o estado.
-- [ ] Pendente de confirmação do operador: leitura AZ 140° EL 175° do controlador (interpretada como flip → 320°/5°).
+- [x] Leitura AZ 140° EL 175° do controlador (interpretada como flip → 320°/5°): **direção correta, confirmado pelo operador em 02/12/2026**.
 - Detalhes de cada item em "Pendentes" (marcados **Feito (1.7.2)**).
 
 ## v1.7.1 — estilos de rádio, rotores, aparência, idiomas e acesso pela rede (11/11/2026)
@@ -182,6 +220,40 @@
 
 ## Pendentes
 
+- **Versão 1.9.9 gerada em 07/12/2026** (pedido do operador: "Gerar 1.9.9 agora"): SO-131 padrão, uma cópia só, tela
+  Apoie o projeto (PR #45), UHF a partir de 400 MHz, Windows 7 aposentado, Graphify (PR #44). Pendências de campo
+  continuam no roteiro docs/homologacao-campo.md.
+
+- **SO-131 / UNNE-1B / HADES-E2 marcado por padrão** (registrado em 07/12/2026, pedido do operador: "Adicione este
+  satélite habilitado por default"; imagem da AMSAT-EA com o repetidor FM)
+  - Satélite da AMSAT-EA lançado em 01/10/2026, NORAD **101101** (seis dígitos, 2026-227CP), na CelesTrak como
+    "UNNE-1B (HADES-E2)". Repetidor FM sem CTCSS: subida 145,925 MHz, descida 436,888 MHz (memórias Doppler de RX
+    436,898/893/888/883/878). O SatNOGS já publica os transmissores (FM voz, AFSK 1200, CW e BPSK 200 em 436,888).
+  - Causa de não aparecer marcado: a v1.9.7 procurava o nome exato "HADES-E2", mas o catálogo traz
+    "UNNE-1B (HADES-E2)".
+  - **Feito (1.9.9):** NORAD 101101 em DEFAULT_SATELLITES
+    (`SO131_NORAD`), seleções existentes ganham o SO-131 uma única vez (desmarcar depois é respeitado; a marcação pelo
+    nome HADES-E2 fica dada como aplicada), apelidos SO-131/UNNE-1B/HADES-E2 na busca e FM nos candidatos. Teste
+    tests/test_so131_default.py.
+- **Respostas do operador às perguntas da análise Reversa** (registrado em 02/12/2026; só registrar, implementar na
+  próxima versão pedida)
+  - [x] Rotor AZ 140° EL 175°: o flip para 320° / 5° estava na **direção correta**. Nada a mudar no `rotor.py`; marcar
+    como confirmado o item pendente da v1.7.2.
+  - [x] Faixa UHF: a banda de 70 cm começa em **400 MHz**. Alinhar `profile.freq_band` (hoje 430–450 MHz) e
+    `transponder.BANDS` (hoje 420–450 MHz) para 400–450 MHz, com teste (ex.: downlink em 401/437 MHz cai em UHF).
+  - [x] **Bloquear a segunda cópia do programa:** ao abrir de novo, não iniciar outra instância e trazer a janela já
+    aberta para a frente (hoje `app.py: main` cria o mutex mas não impede). Evita disputa de portas seriais, SDR e da
+    porta 8094 do painel web. Cuidar do OTA: o atualizador precisa conseguir abrir a versão nova depois que a antiga
+    fechar.
+  - [x] **Aposentar o Windows 7:** distribuir só Windows 10/11 x64. Remover o ramo Win7-x86/PySide2 (código,
+    `requirements-win7.txt`, instalador, scripts de build, README e textos) sem afetar Linux/macOS.
+  - **Feito (1.9.9):** UHF 400–450 MHz em `profile.freq_band` e `transponder.BANDS`; uma cópia só por
+    `sat_tool/single_instance.py` (canal local QLocalServer por usuário: a segunda cópia avisa a primeira, que volta
+    para a frente, e sai; a cópia antiga larga o canal ao sair do laço de eventos, antes do OTA abrir a nova; o
+    fallback de 15 s do atualizador continua); Windows 7 fora do código (PySide2 removido de qt_compat e dos módulos),
+    `requirements-win7.txt`, instalador (AppId legado), workflow, Gerar-Instalador, README e Sobre. Testes
+    tests/test_v199_single_instance_uhf.py.
+
 - **Achados da análise Reversa (27/11/2026)** (registrado em 27/11/2026; operador pediu "gere nova versão completa"
   após rodar o /reversa; specs em `_reversa_sdd/`, detalhes em `_reversa_sdd/gaps.md`)
   - [x] A1 · SDR: o gravador é pego sob o lock mas escrito fora dele em `SdrReceiver._process`; parar a gravação no meio
@@ -202,7 +274,7 @@
     rigctld liberam porta/socket na falha e o rigctld reabre a conexão depois de um timeout; Host conferido no painel
     só-localhost (421); User-Agent com a versão real; telemetria sem rede tenta de novo só após 10 min; config.user.toml
     fora do Git).
-  - Perguntas ao operador (sem implementar): leitura AZ 140° EL 175° do rotor; faixa UHF 420 vs 430 MHz; bloquear
+  - Perguntas ao operador (respondidas em 02/12/2026, ver o primeiro item): leitura AZ 140° EL 175° do rotor; faixa UHF 420 vs 430 MHz; bloquear
     segunda instância do programa; edição Windows 7 ainda suportada? (`_reversa_sdd/questions.md`)
 
 - **Atualizar frequências demorava horas ("SatNOGS: 14 de 12535 satélites", 6h40)** (registrado em 22/11/2026, relato do operador)
@@ -541,7 +613,7 @@
     O número grande agora mostra a mesma direção dos gauges (para onde a antena aponta); a leitura do controlador
     (até 450°/180°) fica no tooltip e em Configurações → Rotores. EL 175° é lida como flip (antena virada por cima:
     AZ 140+180 = 320°, EL 180−175 = 5°). Teste em `tests/test_v172_top_buttons.py`.
-  - [ ] Confirmar com o operador para onde a antena apontava fisicamente com a leitura AZ 140° EL 175°.
+  - [x] Confirmar com o operador para onde a antena apontava fisicamente com a leitura AZ 140° EL 175° — **direção correta (02/12/2026)**.
 
 - **Janela do AOS só com contagem regressiva** (registrado em 12/11/2026)
   - Pedido do operador: "quando um sat entrou em visada, apareceu uma janela perguntando se queria fazer. Troque

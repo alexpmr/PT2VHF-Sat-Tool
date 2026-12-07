@@ -9,7 +9,7 @@
 **Pergunta:** Quando o rotor leu AZ 140° EL 175°, para onde a antena apontava fisicamente? O app trata como flip (320° / 5°).
 **Impacto:** Confirma ou corrige a conversão de leituras com elevação acima de 90°.
 
-**Resposta:** <!-- preencha aqui -->
+**Resposta:** A antena apontava na direção correta: o flip (320° / 5°) está certo. (Alex, 02/12/2026)
 
 ## Pergunta 2
 
@@ -18,7 +18,7 @@
 **Pergunta:** A faixa UHF mais larga (desde 420 MHz) no CAT é intencional?
 **Impacto:** Se não for, alinhar as duas faixas.
 
-**Resposta:** <!-- preencha aqui -->
+**Resposta:** A banda UHF começa em 400 MHz: alinhar as duas faixas para 400–450 MHz. (Alex, 02/12/2026)
 
 ## Pergunta 3
 
@@ -27,7 +27,7 @@
 **Pergunta:** Abrir o programa duas vezes deve ser bloqueado (trazendo a primeira janela à frente)?
 **Impacto:** Duas instâncias disputam portas seriais, o SDR e a porta 8094 do painel web.
 
-**Resposta:** <!-- preencha aqui -->
+**Resposta:** Sim, bloquear a segunda cópia. (Alex, 02/12/2026)
 
 ## Pergunta 4
 
@@ -36,4 +36,4 @@
 **Pergunta:** A edição Windows 7 ainda é suportada?
 **Impacto:** Se não for, o código PySide2 pode ser aposentado; se for, falta build no CI.
 
-**Resposta:** <!-- preencha aqui -->
+**Resposta:** Não. Manter só Windows 10/11; aposentar o Win7. (Alex, 02/12/2026)

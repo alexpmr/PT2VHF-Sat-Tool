@@ -27,7 +27,8 @@ ALIASES = {"27607": ("SO-50", "SO50", "SAUDISAT 1C", "SAUDISAT-1C"),
            "7530": ("AO-7", "AO7", "OSCAR 7"),
            "40931": ("IO-86", "IO86", "LAPAN-A2"),
            "59112": ("SONATE-2", "SONATE2"),
-           "67287": ("LUCA-1", "LUČA-1", "LUCA1", "RS90S")}
+           "67287": ("LUCA-1", "LUČA-1", "LUCA1", "RS90S"),
+           "101101": ("SO-131", "SO131", "UNNE-1B", "UNNE1B", "HADES-E2", "SPAIN-OSCAR 131")}
 
 
 def normalized_satellite_search(text):

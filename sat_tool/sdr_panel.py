@@ -24,14 +24,9 @@ from .qt_compat import (Qt, QTimer, QWidget, QVBoxLayout, QHBoxLayout, QGridLayo
 from . import aprs_info, ax25, dsp, rigs, rtl_driver, sdr, telemetry
 from .audio_ring import AudioRing
 
-try:  # PySide6
-    from PySide6.QtGui import QImage, QPainter, QColor, QPen, QDesktopServices
-    from PySide6.QtWidgets import QDockWidget, QSlider, QPlainTextEdit, QSplitter
-    from PySide6.QtCore import QIODevice
-except ImportError:  # PySide2
-    from PySide2.QtGui import QImage, QPainter, QColor, QPen, QDesktopServices
-    from PySide2.QtWidgets import QDockWidget, QSlider, QPlainTextEdit, QSplitter
-    from PySide2.QtCore import QIODevice
+from PySide6.QtGui import QImage, QPainter, QColor, QPen, QDesktopServices
+from PySide6.QtWidgets import QDockWidget, QSlider, QPlainTextEdit, QSplitter
+from PySide6.QtCore import QIODevice
 
 
 class RingDevice(QIODevice):

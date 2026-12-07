@@ -11,12 +11,8 @@ import time
 
 from .qt_compat import Qt, QTimer, QWidget
 
-try:
-    from PySide6.QtGui import QPainter, QColor, QFont
-    from PySide6.QtCore import QRectF
-except ImportError:  # PySide2
-    from PySide2.QtGui import QPainter, QColor, QFont
-    from PySide2.QtCore import QRectF
+from PySide6.QtGui import QPainter, QColor, QFont
+from PySide6.QtCore import QRectF
 
 try:
     import psutil

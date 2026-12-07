@@ -80,6 +80,22 @@ def run_self_test(report_path: str, expected_qt: str = "") -> int:
         if QT_BINDING == "PySide6":
             from PySide6.QtMultimedia import QAudioSink  # noqa: F401
             result["checks"].append("qt_multimedia")
+        # PT2VHF Support: Ed25519 (cryptography) e QR Code (segno) empacotados e âncora de produção embutida.
+        # Vetor 1 da RFC 8032 (chave pública de exemplo da norma, não é chave do projeto).
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(
+            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")).verify(bytes.fromhex(
+            "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25b"
+            "f5f0595bbe24655141438e7a100b"), b"")
+        from sat_tool.support import pix as support_pix, trust as support_trust
+        from sat_tool import support_dialog  # noqa: F401
+        if list(support_trust.TRUSTED_KEYS) != ["c166fd0e203c8a4c"] or support_trust.REVOKED_KEY_IDS:
+            raise RuntimeError("Âncora de confiança do PT2VHF Support diferente da chave de produção")
+        rows = support_pix.qr_rows(support_pix.build_payload("123e4567-e12b-12d1-a456-426655440000", "Fulano de Tal",
+                                                             "BRASILIA"))
+        if len(rows) < 21 or rows[0][:7] != "1111111":
+            raise RuntimeError("QR Code do PT2VHF Support não foi gerado")
+        result["checks"].append("support_ed25519_qr")
         result["status"] = "passed"
     except BaseException:
         result["error"] = traceback.format_exc()

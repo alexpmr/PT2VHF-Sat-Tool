@@ -488,10 +488,7 @@ def resolve_language(saved, system_name=None):
         forced = os.environ.get("PT2VHF_LANG", "")   # força o idioma "do sistema" (testes, suporte)
         if forced:
             return resolve_language(forced, forced)
-        try:
-            from PySide6.QtCore import QLocale
-        except ImportError:  # pragma: no cover
-            from PySide2.QtCore import QLocale
+        from PySide6.QtCore import QLocale
         system_name = QLocale.system().name()
     name = str(system_name or "").replace("-", "_")
     if name.startswith("pt"):
@@ -513,12 +510,8 @@ FLAGS = {
 
 def flag_icon(code, width=22, height=15):
     """QIcon da bandeira do idioma, desenhado com QPainter (nítido em qualquer DPI)."""
-    try:
-        from PySide6.QtGui import QPixmap, QPainter, QColor, QIcon, QPolygonF, QPen
-        from PySide6.QtCore import QPointF, QRectF
-    except ImportError:  # pragma: no cover
-        from PySide2.QtGui import QPixmap, QPainter, QColor, QIcon, QPolygonF, QPen
-        from PySide2.QtCore import QPointF, QRectF
+    from PySide6.QtGui import QPixmap, QPainter, QColor, QIcon, QPolygonF, QPen
+    from PySide6.QtCore import QPointF, QRectF
     scale = 3
     w, h = width * scale, height * scale
     pm = QPixmap(w, h)

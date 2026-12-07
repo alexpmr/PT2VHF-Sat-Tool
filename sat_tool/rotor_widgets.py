@@ -11,14 +11,9 @@ import math
 
 from .qt_compat import Qt, QWidget
 
-try:
-    from PySide6.QtGui import QPainter, QColor, QPen, QFont
-    from PySide6.QtCore import QPointF, QRectF
-    from PySide6.QtWidgets import QHBoxLayout
-except ImportError:  # PySide2
-    from PySide2.QtGui import QPainter, QColor, QPen, QFont
-    from PySide2.QtCore import QPointF, QRectF
-    from PySide2.QtWidgets import QHBoxLayout
+from PySide6.QtGui import QPainter, QColor, QPen, QFont
+from PySide6.QtCore import QPointF, QRectF
+from PySide6.QtWidgets import QHBoxLayout
 
 REAL = QColor("#5af08a")
 TARGET = QColor("#f5c542")

@@ -17,12 +17,8 @@ from . import sstv
 from .qt_compat import (Qt, QTimer, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton,
                         QComboBox, QCheckBox, QLineEdit, QFileDialog, QMessageBox, QGroupBox)
 
-try:
-    from PySide6.QtGui import QImage, QPixmap, QPainter, QColor, QFont, QDesktopServices
-    from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QUrl
-except ImportError:   # pragma: no cover - edição Windows 7 (PySide2)
-    from PySide2.QtGui import QImage, QPixmap, QPainter, QColor, QFont, QDesktopServices
-    from PySide2.QtCore import QBuffer, QByteArray, QIODevice, QUrl
+from PySide6.QtGui import QImage, QPixmap, QPainter, QColor, QFont, QDesktopServices
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QUrl
 
 SDR_SOURCE = "sdr"
 RATE = 48000
@@ -37,12 +33,7 @@ def qimage_from_rgb(rgb: np.ndarray) -> QImage:
 def rgb_from_qimage(image: QImage) -> np.ndarray:
     image = image.convertToFormat(QImage.Format_RGB888)
     w, h, bpl = image.width(), image.height(), image.bytesPerLine()
-    data = image.constBits()
-    try:
-        raw = bytes(data)
-    except TypeError:   # PySide2: sip.voidptr
-        data.setsize(image.sizeInBytes() if hasattr(image, "sizeInBytes") else image.byteCount())
-        raw = bytes(data)
+    raw = bytes(image.constBits())
     arr = np.frombuffer(raw, np.uint8)[:bpl * h].reshape(h, bpl)
     return arr[:, :w * 3].reshape(h, w, 3).copy()
 
