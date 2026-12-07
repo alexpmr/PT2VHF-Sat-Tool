@@ -30,15 +30,20 @@ def server_name(suffix: str | None = None) -> str:
 
 
 def notify_running(name: str, timeout_ms: int = 800) -> bool:
-    """True quando outra cópia respondeu ao pedido para vir para a frente."""
+    """True quando outra cópia está aberta; a própria conexão é o pedido para ela vir para a frente.
+
+    Não depende de mandar dados: no Windows, o que fica no pipe quando o cliente desconecta logo é descartado.
+    Espera a cópia aberta encerrar a conexão (sinal de que já atendeu), sem passar de ``timeout_ms``.
+    """
     sock = QLocalSocket()
     sock.connectToServer(name)
     if not sock.waitForConnected(timeout_ms):
         return False
     sock.write(MESSAGE)
     sock.flush()
-    sock.waitForBytesWritten(timeout_ms)
-    sock.disconnectFromServer()
+    if sock.state() == QLocalSocket.ConnectedState:
+        sock.waitForDisconnected(timeout_ms)
+    sock.abort()
     return True
 
 
@@ -74,15 +79,10 @@ class SingleInstance:
     def _incoming(self):
         while self.server is not None and self.server.hasPendingConnections():
             sock = self.server.nextPendingConnection()
-            sock.readyRead.connect(lambda s=sock: self._read(s))
+            if callable(self.on_activate):
+                self.on_activate()
             sock.disconnected.connect(sock.deleteLater)
-            if sock.bytesAvailable():
-                self._read(sock)
-
-    def _read(self, sock):
-        data = bytes(sock.readAll())
-        if b"show" in data and callable(self.on_activate):
-            self.on_activate()
+            sock.disconnectFromServer()          # avisa a segunda cópia que já foi atendida
 
     def release(self):
         if self.server is not None:

@@ -16,8 +16,9 @@ def test_uhf_starts_at_400_mhz():
 
 
 def test_second_copy_brings_first_to_front_and_quits():
+    # a segunda cópia roda em outro processo, como no uso real
     source = textwrap.dedent('''
-        import os, uuid
+        import subprocess, sys, uuid
         from PySide6.QtCore import QCoreApplication, QTimer
         from sat_tool.single_instance import SingleInstance, server_name
         app = QCoreApplication([])
@@ -26,9 +27,18 @@ def test_second_copy_brings_first_to_front_and_quits():
         assert first.acquire() is True
         shown = []
         first.on_activate = lambda: shown.append(1)
-        second = SingleInstance(name)
-        assert second.acquire() is False          # já existe uma cópia: a segunda sai
-        QTimer.singleShot(300, app.quit); app.exec()
+        child = subprocess.Popen([sys.executable, "-c",
+            "import sys\\nfrom PySide6.QtCore import QCoreApplication\\nfrom sat_tool.single_instance import SingleInstance\\n"
+            "app=QCoreApplication([])\\nprint(SingleInstance(sys.argv[1]).acquire())", name],
+            stdout=subprocess.PIPE, text=True)
+        def poll():
+            if child.poll() is not None and shown:
+                app.quit()
+        timer = QTimer(); timer.timeout.connect(poll); timer.start(50)
+        QTimer.singleShot(15000, app.quit)
+        app.exec()
+        out = child.communicate(timeout=15)[0].strip()
+        assert out == "False", out                 # já existe uma cópia: a segunda sai
         assert shown == [1], shown                 # a primeira foi chamada para a frente
         first.release()
         third = SingleInstance(name)
