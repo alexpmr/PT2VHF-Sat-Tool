@@ -27,6 +27,14 @@ AppName={#AppName} ({#BuildFlavor})
 AppVersion={#AppVersion}
 AppPublisher=PT2VHF
 AppPublisherURL=https://www.pt2vhf.com/sat
+; SignPath Foundation: nome do produto e versão nos metadados do Setup.exe (iguais aos do EXE do PyInstaller)
+VersionInfoProductName={#AppName}
+VersionInfoProductVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoCompany=PT2VHF
+VersionInfoDescription={#AppName} Setup
 DefaultDirName={localappdata}\Programs\PT2VHF Sat Tool {#BuildFlavor}
 DefaultGroupName=PT2VHF Sat Tool {#BuildFlavor}
 OutputDir=..\dist
