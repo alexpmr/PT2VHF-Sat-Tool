@@ -32,6 +32,22 @@ O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também
 
 **Escopo do painel Web v1.9.8:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
 
+## Em preparação para a próxima versão (1.9.9) — ♥ Apoie o projeto
+
+> Ainda não publicado: entra na próxima versão, quando o mantenedor pedir.
+
+- Botão **♥ Apoie o projeto** no topo da janela e na aba **Sobre**: contribuição **voluntária** por Pix, Buy Me a Coffee
+  e GitHub Sponsors. O programa continua **100% gratuito**, sem publicidade, sem assinatura e com **as mesmas funções
+  para todos**, contribuindo ou não. Nenhuma outra parte do programa consulta essa tela.
+- Os meios de contribuição vêm de uma configuração **assinada (Ed25519)** em www.pt2vhf.com, conferida pelo programa
+  com a chave pública embutida antes de qualquer uso; nada é consultado até a tela ser aberta. Se algo falhar, a tela
+  mostra "Contribuições temporariamente indisponíveis" e o resto do programa segue normal.
+- Pix Copia e Cola e QR Code **gerados no próprio computador** (sem serviço externo), com valores sugeridos, outro valor
+  (R$ 1,00 a R$ 10.000,00) ou valor livre. O programa nunca pede senha, token ou cartão, não acompanha nem confirma
+  pagamentos: confira o nome do beneficiário no aplicativo do seu banco.
+- Só no programa: o painel web da rede não tem tela de apoio. Textos nos 10 idiomas. Detalhes em
+  [docs/support/README.md](docs/support/README.md).
+
 ## Novidades v1.9.8 — estabilidade (análise completa do código)
 
 - **Configurações corrompidas** (arquivo `settings.json` danificado) não impedem mais o programa de abrir: ele abre com os
