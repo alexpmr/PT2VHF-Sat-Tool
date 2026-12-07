@@ -22,6 +22,22 @@ O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também
 
 ---
 
+## Code signing policy (política de assinatura de código)
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Os executáveis Windows (Setup e Portátil) passam a ser assinados assim que o projeto for aprovado pela SignPath Foundation.
+
+- Autor (committer), revisor e aprovador das assinaturas: [Alex Rodrigues, PT2VHF](https://github.com/alexpmr).
+- Cada versão é compilada a partir deste repositório no GitHub Actions (`.github/workflows/windows.yml`) e só é assinada depois de aprovação manual.
+- Condições: [SignPath Foundation — conditions for OSS projects](https://signpath.org/terms).
+
+**Privacidade:** o programa só usa a rede para as funções que você usa: `www.pt2vhf.com` (consulta de versão nova e,
+se a opção estiver ligada, o indicativo da estação para a lista de usuários; as duas podem ser desligadas em
+Configurações → Atualização), fontes de elementos orbitais e frequências (CelesTrak, SatNOGS, AMSAT) e, só quando
+você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é enviado.
+
+---
+
 ## Abrir no navegador (local ou rede LAN)
 
 1. Abra o Sat Tool no computador onde os elementos orbitais e o CAT estão configurados.
