@@ -42,11 +42,8 @@ def test_worker_cat_logs_marshal_through_gui_signal():
 
 
 def test_worker_signal_executes_slot_in_gui_thread():
-    from sat_tool.qt_compat import QObject, Slot, QT_BINDING
-    if QT_BINDING=='PySide6':
-        from PySide6.QtCore import QCoreApplication
-    else:
-        from PySide2.QtCore import QCoreApplication
+    from sat_tool.qt_compat import QObject, Slot
+    from PySide6.QtCore import QCoreApplication
     from sat_tool.app import Events
     app=QCoreApplication.instance()
     if app is None:app=QCoreApplication([])

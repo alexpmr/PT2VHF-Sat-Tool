@@ -1,4 +1,4 @@
-## Próxima versão (1.9.9, quando o operador pedir) — Apoie o projeto (PT2VHF Support)
+## v1.9.9 (07/12/2026) — Apoie o projeto (PT2VHF Support)
 
 > Registrado em 02/12/2026 a pedido do operador. Porta para o Sat Tool o módulo publicado no PT2VHF Mesh Analyzer
 > v0.7.0 (tag `v0.7.0` de `alexpmr/PT2VHF-Mesh-Analyzer`, `mesh_analyzer/support/` e `docs/support/`), mesmo contrato,
@@ -220,6 +220,10 @@
 
 ## Pendentes
 
+- **Versão 1.9.9 gerada em 07/12/2026** (pedido do operador: "Gerar 1.9.9 agora"): SO-131 padrão, uma cópia só, tela
+  Apoie o projeto (PR #45), UHF a partir de 400 MHz, Windows 7 aposentado, Graphify (PR #44). Pendências de campo
+  continuam no roteiro docs/homologacao-campo.md.
+
 - **SO-131 / UNNE-1B / HADES-E2 marcado por padrão** (registrado em 07/12/2026, pedido do operador: "Adicione este
   satélite habilitado por default"; imagem da AMSAT-EA com o repetidor FM)
   - Satélite da AMSAT-EA lançado em 01/10/2026, NORAD **101101** (seis dígitos, 2026-227CP), na CelesTrak como
@@ -227,22 +231,28 @@
     436,898/893/888/883/878). O SatNOGS já publica os transmissores (FM voz, AFSK 1200, CW e BPSK 200 em 436,888).
   - Causa de não aparecer marcado: a v1.9.7 procurava o nome exato "HADES-E2", mas o catálogo traz
     "UNNE-1B (HADES-E2)".
-  - **Feito (branch claude/project-thread-ji65qy, sem versão nova):** NORAD 101101 em DEFAULT_SATELLITES
+  - **Feito (1.9.9):** NORAD 101101 em DEFAULT_SATELLITES
     (`SO131_NORAD`), seleções existentes ganham o SO-131 uma única vez (desmarcar depois é respeitado; a marcação pelo
     nome HADES-E2 fica dada como aplicada), apelidos SO-131/UNNE-1B/HADES-E2 na busca e FM nos candidatos. Teste
-    tests/test_so131_default.py. Entra na próxima versão quando o operador pedir.
+    tests/test_so131_default.py.
 - **Respostas do operador às perguntas da análise Reversa** (registrado em 02/12/2026; só registrar, implementar na
   próxima versão pedida)
   - [x] Rotor AZ 140° EL 175°: o flip para 320° / 5° estava na **direção correta**. Nada a mudar no `rotor.py`; marcar
     como confirmado o item pendente da v1.7.2.
-  - [ ] Faixa UHF: a banda de 70 cm começa em **400 MHz**. Alinhar `profile.freq_band` (hoje 430–450 MHz) e
+  - [x] Faixa UHF: a banda de 70 cm começa em **400 MHz**. Alinhar `profile.freq_band` (hoje 430–450 MHz) e
     `transponder.BANDS` (hoje 420–450 MHz) para 400–450 MHz, com teste (ex.: downlink em 401/437 MHz cai em UHF).
-  - [ ] **Bloquear a segunda cópia do programa:** ao abrir de novo, não iniciar outra instância e trazer a janela já
+  - [x] **Bloquear a segunda cópia do programa:** ao abrir de novo, não iniciar outra instância e trazer a janela já
     aberta para a frente (hoje `app.py: main` cria o mutex mas não impede). Evita disputa de portas seriais, SDR e da
     porta 8094 do painel web. Cuidar do OTA: o atualizador precisa conseguir abrir a versão nova depois que a antiga
     fechar.
-  - [ ] **Aposentar o Windows 7:** distribuir só Windows 10/11 x64. Remover o ramo Win7-x86/PySide2 (código,
+  - [x] **Aposentar o Windows 7:** distribuir só Windows 10/11 x64. Remover o ramo Win7-x86/PySide2 (código,
     `requirements-win7.txt`, instalador, scripts de build, README e textos) sem afetar Linux/macOS.
+  - **Feito (1.9.9):** UHF 400–450 MHz em `profile.freq_band` e `transponder.BANDS`; uma cópia só por
+    `sat_tool/single_instance.py` (canal local QLocalServer por usuário: a segunda cópia avisa a primeira, que volta
+    para a frente, e sai; a cópia antiga larga o canal ao sair do laço de eventos, antes do OTA abrir a nova; o
+    fallback de 15 s do atualizador continua); Windows 7 fora do código (PySide2 removido de qt_compat e dos módulos),
+    `requirements-win7.txt`, instalador (AppId legado), workflow, Gerar-Instalador, README e Sobre. Testes
+    tests/test_v199_single_instance_uhf.py.
 
 - **Achados da análise Reversa (27/11/2026)** (registrado em 27/11/2026; operador pediu "gere nova versão completa"
   após rodar o /reversa; specs em `_reversa_sdd/`, detalhes em `_reversa_sdd/gaps.md`)

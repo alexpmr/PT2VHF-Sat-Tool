@@ -18,14 +18,9 @@ from .qt_compat import Qt, QWidget
 
 import time
 
-try:
-    from PySide6.QtGui import (QPainter, QColor, QLinearGradient, QFont, QFontMetricsF, QImage, QPen,
-                               QPolygonF, QTransform)
-    from PySide6.QtCore import QRectF, QPointF, Signal
-except ImportError:  # PySide2
-    from PySide2.QtGui import (QPainter, QColor, QLinearGradient, QFont, QFontMetricsF, QImage, QPen,
-                               QPolygonF, QTransform)
-    from PySide2.QtCore import QRectF, QPointF, Signal
+from PySide6.QtGui import (QPainter, QColor, QLinearGradient, QFont, QFontMetricsF, QImage, QPen,
+                           QPolygonF, QTransform)
+from PySide6.QtCore import QRectF, QPointF, Signal
 
 # 5×7: cada caractere = 7 linhas de 5 bits (bit 4 = coluna esquerda).
 FONT = {

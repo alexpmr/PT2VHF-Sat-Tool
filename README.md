@@ -4,17 +4,17 @@
 
 ## Downloads — Windows, Linux e macOS
 
-**PT2VHF Sat Tool v1.9.8 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
+**PT2VHF Sat Tool v1.9.9 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
 
 **Novo site oficial: [www.PT2VHF.com](https://www.pt2vhf.com/sat)** — downloads (Setup e Portátil), novas versões e somas SHA-256 ficam no site. A partir da v1.3.14 o atualizador consulta exclusivamente `https://www.pt2vhf.com/update.php?product=sat`.
 
 | Edição | Download direto |
 | --- | --- |
-| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.8-Win11-x64-Setup.exe) |
-| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.8-Win11-x64-Portable.exe) |
-| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.8-Linux-x64.tar.gz) |
-| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.8-Linux-x64.deb) |
-| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.8-macOS-arm64.dmg) |
+| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Setup.exe) |
+| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Portable.exe) |
+| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Linux-x64.tar.gz) |
+| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Linux-x64.deb) |
+| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-macOS-arm64.dmg) |
 
 O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também atende ao Windows 10 1809+.
 
@@ -30,12 +30,16 @@ O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também
 4. Se outro computador/celular não alcançar a página, use **Liberar no firewall do Windows** (regra só para a porta, perfil Privado, só a rede local; o Windows pede confirmação) e confira na lista **Endereços desta máquina** o IPv4 da mesma rede do outro aparelho. Não configure redirecionamento de porta no roteador.
 5. Opcional: **Permitir controle pela rede (sem PTT)** com **PIN da estação** (4 a 12 dígitos). O navegador passa a poder escolher satélite, ligar/desligar Auto CAT, A/B, RX ONLY e rastrear/estacionar/PARAR o rotor. Cada ação pede o PIN e vai para o log com o IP; PTT/TX nunca é acionado pela rede.
 
-**Escopo do painel Web v1.9.8:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+**Escopo do painel Web v1.9.9:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
 
-## Em preparação para a próxima versão (1.9.9) — ♥ Apoie o projeto
+## Novidades v1.9.9 — SO-131 por padrão, uma cópia só e Apoie o projeto
 
-> Ainda não publicado: entra na próxima versão, quando o mantenedor pedir.
-
+- **SO-131 (UNNE-1B / HADES-E2, NORAD 101101)**, da AMSAT-EA, vem marcado por padrão, também nas instalações existentes
+  (uma única vez; se você desmarcar depois, fica desmarcado). Repetidor FM sem CTCSS: subida 145,925 MHz e descida
+  436,888 MHz, com Doppler pelo CAT. A busca acha por SO-131, UNNE-1B, HADES-E2 ou 101101. (A marcação do HADES-E2 pelo
+  nome, da v1.9.7, não funcionava porque a CelesTrak o chama de "UNNE-1B (HADES-E2)".)
+- **Uma cópia só:** abrir o programa de novo traz para a frente a janela que já está aberta, em vez de abrir outra cópia
+  disputando a porta do CAT, do rotor, o RTL-SDR e a porta do painel web.
 - Botão **♥ Apoie o projeto** no topo da janela e na aba **Sobre**: contribuição **voluntária** por Pix, Buy Me a Coffee
   e GitHub Sponsors. O programa continua **100% gratuito**, sem publicidade, sem assinatura e com **as mesmas funções
   para todos**, contribuindo ou não. Nenhuma outra parte do programa consulta essa tela.
@@ -47,6 +51,8 @@ O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também
   pagamentos: confira o nome do beneficiário no aplicativo do seu banco.
 - Só no programa: o painel web da rede não tem tela de apoio. Textos nos 10 idiomas. Detalhes em
   [docs/support/README.md](docs/support/README.md).
+- **Faixa de 70 cm a partir de 400 MHz** (antes 420/430 MHz) na escolha de transponders e no perfil da estação.
+- **Windows 7 aposentado:** só Windows 10/11 x64, Linux x64 e macOS Apple Silicon.
 
 ## Novidades v1.9.8 — estabilidade (análise completa do código)
 
@@ -512,9 +518,9 @@ Aplicação independente para Windows, voltada ao rastreamento de satélites ama
 
 ## Requisitos
 
-- **Win7 SP1 atualizado (x86 ou x64)** ou **Win11 x64**, conforme o pacote; porta serial RS-232 do Kenwood TS-2000 com cabo/interface elétrica apropriada; mesma configuração de baud rate no rádio e no aplicativo.
+- **Windows 10 (1809+) ou 11 x64**, Linux x64 ou macOS Apple Silicon; porta serial RS-232 do Kenwood TS-2000 com cabo/interface elétrica apropriada; mesma configuração de baud rate no rádio e no aplicativo.
 - Internet para atualizar efemérides, transponders e carregar as camadas do mapa; dados em cache permanecem disponíveis para cálculo orbital, sujeitos ao vencimento.
-- Para executar em desenvolvimento: Windows 11 usa Python 3.11 + PySide6 e `requirements-win11.txt`. Windows 7 usa Python 3.8 (última linha com suporte ao Win7), PySide2, `requirements-win7.txt`. `python run.py` inicia a aplicação. **O portátil onefile inclui Python e bibliotecas; não instale Python no computador apenas para executá-lo.**
+- Para executar em desenvolvimento: Python 3.11 + PySide6 e `requirements.txt` (ou `requirements-win11.txt`). A edição Windows 7 (PySide2) foi aposentada na v1.9.9.
 
 ## Uso e segurança
 
@@ -544,9 +550,9 @@ O repositório `alexpmr/PT2VHF-Sat-Tool` começou com `README.md` e `LICENSE` MI
 
 - O indicador de versão fica na **barra superior**: verde quando nenhuma versão nova é encontrada, laranja quando há nova release, cinza quando a edição atual é de desenvolvimento. Ao clicar, a aplicação consulta o GitHub.
 - Verificação automática no início e a cada **15 minutos** (personalizável em Configurações); opção de incluir ou não pré-lançamentos; aviso único por versão e **changelog**.
-- A seleção de download respeita obrigatoriamente o **sistema-alvo e o tipo de distribuição** (Win7-x86 ou Win11-x64; Setup ou Portable). A atualização de um canal jamais substitui automaticamente o outro.
+- A seleção de download respeita obrigatoriamente o **sistema-alvo e o tipo de distribuição** (Win11-x64, Linux ou macOS; Setup ou Portable). A atualização de um canal jamais substitui automaticamente o outro.
 - Após consentimento do operador, baixa o pacote e valida o SHA-256 divulgado pela release; sem hash válido, falha fechada. Desliga Doppler, desconecta CAT e encerra o aplicativo antes da instalação. A edição **Setup** abre o instalador; a edição **Portable** atualiza seus arquivos sem apagar `data/`.
-- Em Windows 7, o atualizador depende de PowerShell instalado. O serviço GitHub precisa de HTTPS/TLS moderno; uma máquina legada sem suporte TLS não conseguirá atualizar e não deve ser exposta à Internet sem proteção.
+- O atualizador do Windows usa o PowerShell do sistema e HTTPS/TLS moderno.
 - Atualizar o software **não significa** habilitar transmissão. As frequências/autorizações operacionais continuam sob responsabilidade do radioamador.
 
 ## Satélites correntes e suas características
@@ -557,7 +563,7 @@ A aba **Satélites** é gerada a partir do **catálogo atual CelesTrak OMM/TLE**
 
 ## Limitações conhecidas
 
-- Não houve teste físico do TS-2000, nem compilação/execução do aplicativo em Windows neste ambiente. O build Win7 x86 é experimental até homologação física.
+- Não houve teste físico do TS-2000, nem compilação/execução do aplicativo em Windows neste ambiente.
 - O provedor de geolocalização depende do Windows e das permissões; não é GPS garantido.
 - O mapa depende de Internet para CDN/tiles; previsão e CAT podem usar cache quando disponível.
 - Alguns satélites do grupo amateur não têm transponder amador ativo; entradas do SatNOGS são comunitárias.

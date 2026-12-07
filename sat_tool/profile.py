@@ -49,7 +49,7 @@ def freq_band(hz):
     hz = int(hz)
     if 144_000_000 <= hz <= 148_000_000:
         return "VHF"
-    if 430_000_000 <= hz <= 450_000_000:
+    if 400_000_000 <= hz <= 450_000_000:   # operador (02/12/2026): 70 cm começa em 400 MHz
         return "UHF"
     if 1_240_000_000 <= hz <= 1_300_000_000:
         return "23cm"

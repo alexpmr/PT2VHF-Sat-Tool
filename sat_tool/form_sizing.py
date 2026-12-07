@@ -7,10 +7,7 @@ de modo que rótulo e campo fiquem juntos e o espaço extra fique depois.
 """
 from .qt_compat import QComboBox, QDoubleSpinBox, QLineEdit, QHBoxLayout, QGridLayout, QWidget, QObject, QTimer
 
-try:
-    from PySide6.QtCore import QEvent
-except ImportError:  # PySide2
-    from PySide2.QtCore import QEvent
+from PySide6.QtCore import QEvent
 
 # Caracteres esperados por campo de texto (atributo da janela → (largura em caracteres, maxLength ou 0)).
 TEXT_FIELDS = {

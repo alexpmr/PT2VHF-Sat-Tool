@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061628;font-family:Segoe UI,Arial,sans-serif;color:#d9ecf5}
-/* Qt5/Win7 Chromium does not understand CSS inset:0; explicit edges fix tiny viewport. */
+/* explicit edges instead of CSS inset:0 (old QtWebEngine fix, kept harmless). */
 #frame{position:absolute;top:0;right:0;bottom:0;left:0;border:1px solid #20405b;border-radius:7px;overflow:hidden;background:radial-gradient(ellipse at 42% 36%,#164061 0%,#09253f 60%,#061728 100%)}
 #world{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #world:active{cursor:grabbing}

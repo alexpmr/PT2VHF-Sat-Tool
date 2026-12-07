@@ -308,12 +308,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
         acompanha a janela ao mover/redimensionar e some sozinho no fim da contagem (ou Fechar / Esc / clique fora).
         """
         from .qt_compat import QShortcut, QKeySequence
-        try:
-            from PySide6.QtGui import QDesktopServices
-            from PySide6.QtWidgets import QFrame
-        except ImportError:  # PySide2
-            from PySide2.QtGui import QDesktopServices
-            from PySide2.QtWidgets import QFrame
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QFrame
         old = getattr(self, 'welcome_overlay', None)
         if old is not None:
             old.close_welcome()
@@ -1326,7 +1322,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         root.addTab(logs,"LOGs / CAT")
         about=QWidget();about_layout=QVBoxLayout(about)
         about_layout.addWidget(label(f"PT2VHF Sat Tool v{__version__} — Controle CAT do TS-2000"))
-        about_layout.addWidget(label("Distribuição: Windows 10/11 x64 (Setup e Portátil), Linux x64 e macOS Apple Silicon. Win7 pausado."))
+        about_layout.addWidget(label("Distribuição: Windows 10/11 x64 (Setup e Portátil), Linux x64 e macOS Apple Silicon."))
         about_layout.addWidget(label("Elementos orbitais: CelesTrak OMM/TLE. Transponders e modos: SatNOGS (créditos e licenças nos provedores)."))
         about_layout.addWidget(label("Site oficial e downloads: https://www.pt2vhf.com/sat · Licença MIT"))
         btn=QPushButton("Verificar versão");btn.clicked.connect(lambda:self.request_update(manual=True))
@@ -1548,10 +1544,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
     def build_language_menu(self,header):
         """v1.7.1: seletor de idioma no topo (bandeira + nome nativo), sincronizado com Configurações."""
         from .qt_compat import QMenu
-        try:
-            from PySide6.QtWidgets import QToolButton
-        except ImportError:  # pragma: no cover
-            from PySide2.QtWidgets import QToolButton
+        from PySide6.QtWidgets import QToolButton
         self.language_menu_button=QToolButton()
         self.language_menu_button.setPopupMode(QToolButton.InstantPopup)
         self.language_menu_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
@@ -1706,10 +1699,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         try:
             tray=getattr(self,'_tray',None)
             if tray is None:
-                try:
-                    from PySide6.QtWidgets import QSystemTrayIcon
-                except ImportError:
-                    from PySide2.QtWidgets import QSystemTrayIcon
+                from PySide6.QtWidgets import QSystemTrayIcon
                 if not QSystemTrayIcon.isSystemTrayAvailable():
                     return
                 self._tray=tray=QSystemTrayIcon(self.windowIcon(),self);tray.show()
@@ -2027,10 +2017,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         page=self.map.page()
         try:
             from .qt_compat import QT_BINDING
-            if QT_BINDING=="PySide6":
-                from PySide6.QtWebEngineCore import QWebEnginePage
-            else:
-                from PySide2.QtWebEngineWidgets import QWebEnginePage
+            from PySide6.QtWebEngineCore import QWebEnginePage
             geo=getattr(QWebEnginePage,"Geolocation",None)
             if geo is None:geo=QWebEnginePage.Feature.Geolocation
             granted=getattr(QWebEnginePage,"PermissionGrantedByUser",None)
@@ -3920,10 +3907,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
             header.resizeSection(col,int(w))
 
     def eventFilter(self,obj,event):
-        try:
-            from PySide6.QtCore import QEvent
-        except ImportError:
-            from PySide2.QtCore import QEvent
+        from PySide6.QtCore import QEvent
         if obj is self and event.type()==QEvent.Resize and getattr(self,"welcome_overlay",None) is not None:
             self.welcome_overlay.setGeometry(self.rect())
         if obj is getattr(getattr(self,"pass_table",None),"viewport",lambda:None)() and event.type()==QEvent.Resize:
@@ -3933,10 +3917,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
     def pass_context_menu(self,pos):
         """Clique direito numa passagem: agendar avisos 30 min / 30 s antes do AOS."""
         from .alerts import add_alert, remove_alert, find_alert
-        try:
-            from PySide6.QtWidgets import QMenu
-        except ImportError:
-            from PySide2.QtWidgets import QMenu
+        from PySide6.QtWidgets import QMenu
         row=self.pass_table.rowAt(pos.y())
         view=getattr(self,"_pass_rows_view",self.passes)
         if not 0<=row<len(view):
@@ -4092,10 +4073,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
                 with wave.open(str(path),'wb') as f:
                     f.setnchannels(1);f.setsampwidth(2);f.setframerate(rate);f.writeframes(frames)
             try:
-                if QT_BINDING=='PySide6':
-                    from PySide6.QtMultimedia import QSoundEffect
-                else:
-                    from PySide2.QtMultimedia import QSoundEffect
+                from PySide6.QtMultimedia import QSoundEffect
                 if self._alarm_sound_effect is None:
                     self._alarm_sound_effect=QSoundEffect(self)
                     self._alarm_sound_effect.setVolume(0.85)
@@ -5233,6 +5211,16 @@ def main():
     app.setStyle('Fusion')
     app.setStyleSheet(STYLE)
     app.setQuitOnLastWindowClosed(True)
+    # v1.9.9 (operador, 02/12/2026): uma cópia só; abrir de novo traz a janela aberta para a frente
+    instance=None
+    try:
+        from .single_instance import SingleInstance
+        instance=SingleInstance()
+        # OTA: a cópia antiga larga o canal ao sair do laço de eventos, antes de fechar o processo
+        if not instance.acquire():
+            os._exit(0)
+    except Exception:
+        instance=None
     mutex=_single_instance_mutex()
     try:  # v1.7.2: EXE portátil com a versão no nome, também depois de um OTA
         from .updater import rename_portable_to_version
@@ -5242,11 +5230,16 @@ def main():
         pass
     window=MainWindow()
     window.show_fitted()
+    if instance is not None:
+        from .single_instance import bring_to_front
+        instance.on_activate=lambda:bring_to_front(window)
     QTimer.singleShot(2500,window.show_last_update_result)
     # v1.9.4: teste do CI — o programa real instalado aplica a si mesmo um Setup local pelo caminho do OTA
     if os.environ.get("PT2VHF_SELFTEST_OTA"):
         QTimer.singleShot(int(os.environ.get("PT2VHF_SELFTEST_OTA_DELAY_MS","15000")),window.selftest_ota)
     code=qt_exec(app)
+    if instance is not None:
+        instance.release()
     del mutex
     # Threads de serial/SDR/rede são daemon; sai imediatamente para não deixar processos órfãos.
     try:

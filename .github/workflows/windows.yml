@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           ver=$(python3 -c 'from sat_tool import __version__; print(__version__)')
-          test "$ver" = '1.9.8'
+          test "$ver" = '1.9.9'
           echo "tag=v$ver" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$ver" ]]; then
             echo '::error::Tag Git diferente da versão do aplicativo'
@@ -85,11 +85,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Unit/regression tests failed; release blocked' }
           python -c "from sat_tool.qt_compat import QT_BINDING,QWebEngineView,QGeoPositionInfoSource; import sat_tool.app; print('Qt binding:',QT_BINDING)"
           if ($LASTEXITCODE -ne 0) { throw 'Qt GUI module import failed; release blocked' }
-          if ('${{ matrix.target }}' -eq 'Win7-x86') {
-            python -c "import struct; from sat_tool.qt_compat import QT_BINDING; assert 8*struct.calcsize('P')==32 and QT_BINDING=='PySide2'"
-          } else {
-            python -c "import struct; from sat_tool.qt_compat import QT_BINDING; assert 8*struct.calcsize('P')==64 and QT_BINDING=='PySide6'"
-          }
+          python -c "import struct; from sat_tool.qt_compat import QT_BINDING; assert 8*struct.calcsize('P')==64 and QT_BINDING=='PySide6'"
           if ($LASTEXITCODE -ne 0) { throw 'Qt binding/architecture validation failed' }
       - name: Generate and verify Windows brand icons
         shell: pwsh
@@ -134,7 +130,7 @@ jobs:
         run: |
           $exe = (Resolve-Path 'dist/PT2VHF-Sat-Tool/PT2VHF-Sat-Tool.exe').Path
           $report = Join-Path $env:RUNNER_TEMP 'sattool-selftest-${{ matrix.target }}.json'
-          $expected = if ('${{ matrix.target }}' -eq 'Win7-x86') { 'PySide2' } else { 'PySide6' }
+          $expected = 'PySide6'
           $proc = Start-Process -FilePath $exe -ArgumentList @('--self-test', $report, $expected) -Wait -PassThru
           foreach ($debug in @('pt2vhf-selftest-argv.txt','pt2vhf-selftest-error.txt','pt2vhf-selftest-import-error.txt','pt2vhf-selftest-phases.txt')) {
             $file = Join-Path $env:RUNNER_TEMP $debug
@@ -145,18 +141,17 @@ jobs:
           Get-Content $report
           if ($proc.ExitCode -ne 0 -or $result.status -ne 'passed' -or -not $result.frozen) { throw 'Autoteste do EXE falhou, release bloqueada.' }
           if ($result.versions.qt_binding -ne $expected) { throw 'Qt binding incorreto' }
-          if ('${{ matrix.target }}' -eq 'Win7-x86' -and $result.architecture_bits -ne 32) { throw 'Arquitetura não é x86' }
           if ('${{ matrix.target }}' -eq 'Win11-x64' -and $result.architecture_bits -ne 64) { throw 'Arquitetura não é x64' }
       - name: Portable ONEFILE EXE (sem ZIP)
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --windowed --onefile --name 'PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Portable' `
+          python -m PyInstaller --noconfirm --clean --windowed --onefile --name 'PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Portable' `
             --icon 'assets/branding/app-icon.ico' --add-data 'sat_tool/map.html;sat_tool' --add-data 'sat_tool/locales;sat_tool/locales' --add-data 'assets/branding/icon-256.png;assets/branding' --add-data 'assets/branding/welcome-banner.jpg;assets/branding' --add-data 'scripts/apply-update.ps1;scripts' --hidden-import sat_tool.app --hidden-import sat_tool.cat --hidden-import sat_tool.support_dialog --collect-submodules sat_tool.support --hidden-import segno --hidden-import cryptography.hazmat.primitives.asymmetric.ed25519 --exclude-module setuptools --exclude-module pkg_resources --collect-all skyfield --collect-binaries numpy --collect-all pyrtlsdrlib --collect-all satnogsdecoders --collect-submodules rtlsdr --hidden-import sat_tool.sdr_panel --hidden-import PySide6.QtMultimedia --collect-submodules aprslib --add-data 'drivers/wdi-simple.exe;drivers' --add-data 'drivers/libwdi-COPYING-LGPL.txt;drivers' `
             run.py
-          $portable = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Portable.exe').Path
+          $portable = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Portable.exe').Path
           if (-not (Test-Path $portable)) { throw 'Portable EXE missing' }
           $report = Join-Path $env:RUNNER_TEMP 'portable-onefile-${{ matrix.target }}.json'
-          $binding = if ('${{ matrix.target }}' -eq 'Win7-x86') { 'PySide2' } else { 'PySide6' }
+          $binding = 'PySide6'
           $process = Start-Process -FilePath $portable -ArgumentList @('--self-test', $report, $binding) -Wait -PassThru
           foreach ($debug in @('pt2vhf-selftest-argv.txt','pt2vhf-selftest-error.txt','pt2vhf-selftest-import-error.txt','pt2vhf-selftest-phases.txt')) {
             $file = Join-Path $env:RUNNER_TEMP $debug
@@ -177,12 +172,12 @@ jobs:
           if (-not (Test-Path $iscc)) { throw 'Inno Setup compiler missing' }
           & $iscc '/DBuildFlavor=${{ matrix.target }}' '/DMinTarget=${{ matrix.min_windows }}' '/DTargetArch=${{ matrix.inno_arch }}' installer/setup.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup build failed' }
-          if (-not (Test-Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Setup.exe')) { throw 'Installer missing' }
+          if (-not (Test-Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Setup.exe')) { throw 'Installer missing' }
       - name: Verify standalone EXEs and icon resources
         shell: pwsh
         run: |
           $target = '${{ matrix.target }}'
-          $base = "dist/PT2VHF-Sat-Tool-v1.9.8-$target"
+          $base = "dist/PT2VHF-Sat-Tool-v1.9.9-$target"
           if (-not (Test-Path "$base-Setup.exe" -PathType Leaf)) { throw 'Installer must be EXE' }
           if (-not (Test-Path "$base-Portable.exe" -PathType Leaf)) { throw 'Portable must be EXE onefile' }
           if (Get-ChildItem -Path dist -Filter '*.zip' -File) { throw 'No ZIP distribution permitted' }
@@ -194,12 +189,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           # simula instalações anteriores: nome fixo antigo e nome com outra versão
           Set-Content (Join-Path $dir 'PT2VHF-Sat-Tool.exe') 'old'; Set-Content (Join-Path $dir 'PT2VHF-Sat-Tool-v1.0.0.exe') 'old'
-          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Setup.exe').Path
+          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Setup.exe').Path
           $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/MERGETASKS="!rtlsdr,!desktopicon"',"/DIR=`"$dir`"") -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Setup terminou com código $($p.ExitCode)" }
           $exes = @(Get-ChildItem $dir -Filter 'PT2VHF-Sat-Tool*.exe' -File | Select-Object -ExpandProperty Name)
           Write-Host "EXEs instalados: $($exes -join ', ')"
-          if ($exes.Count -ne 1 -or $exes[0] -ne 'PT2VHF-Sat-Tool-v1.9.8.exe') { throw "Esperado só PT2VHF-Sat-Tool-v1.9.8.exe: $($exes -join ', ')" }
+          if ($exes.Count -ne 1 -or $exes[0] -ne 'PT2VHF-Sat-Tool-v1.9.9.exe') { throw "Esperado só PT2VHF-Sat-Tool-v1.9.9.exe: $($exes -join ', ')" }
       - name: Simular o OTA (atualizador externo + Setup /OTA) e conferir que o programa reabre
         if: matrix.target == 'Win11-x64'
         timeout-minutes: 15
@@ -207,12 +202,12 @@ jobs:
         run: |
           # v1.8.1 (bug 13/11/2026): "ao atualizar, baixa e fecha o programa; nada mais acontece".
           $dir = Join-Path $env:RUNNER_TEMP 'satinst'
-          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Setup.exe').Path
+          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Setup.exe').Path
           $pkgDir = Join-Path $env:RUNNER_TEMP 'otapkg'; New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
           $pkg = Join-Path $pkgDir (Split-Path -Leaf $setup); Copy-Item $setup $pkg -Force
           $helper = Join-Path $pkgDir 'apply-update.ps1'; Copy-Item 'scripts/apply-update.ps1' $helper -Force
           Remove-Item (Join-Path $env:TEMP 'PT2VHF-Sat-Tool-update-helper.log') -ErrorAction SilentlyContinue
-          $exe = Join-Path $dir 'PT2VHF-Sat-Tool-v1.9.8.exe'
+          $exe = Join-Path $dir 'PT2VHF-Sat-Tool-v1.9.9.exe'
           # v1.9.1: como no app, o atualizador é FILHO do processo que ele espera (o app o abre por Popen).
           # Antes ele se achava na árvore do app, esperava a si mesmo 90 s e se encerrava com Stop-Process.
           function Invoke-Ota([string]$script) {
@@ -220,7 +215,7 @@ jobs:
             $launcher = Join-Path $pkgDir 'fake-app.ps1'
             @"
           `$h = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','$script',
-                '-WaitPid',`$PID,'-Package','$pkg','-Destination','$dir','-Executable','$exe','-Mode','Setup','-Version','1.9.8') -PassThru
+                '-WaitPid',`$PID,'-Package','$pkg','-Destination','$dir','-Executable','$exe','-Mode','Setup','-Version','1.9.9') -PassThru
           Set-Content -Path '$pidFile' -Value `$h.Id
           Start-Sleep -Seconds 3
           "@ | Set-Content -Path $launcher -Encoding UTF8
@@ -250,14 +245,14 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'satinst'
-          $exe = Join-Path $dir 'PT2VHF-Sat-Tool-v1.9.8.exe'
+          $exe = Join-Path $dir 'PT2VHF-Sat-Tool-v1.9.9.exe'
           if (-not (Test-Path $exe)) { throw "Programa instalado não encontrado: $exe" }
-          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-Setup.exe').Path
+          $setup = (Resolve-Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-Setup.exe').Path
           $pkgDir = Join-Path $env:RUNNER_TEMP 'otareal'; New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
           $pkg = Join-Path $pkgDir (Split-Path -Leaf $setup); Copy-Item $setup $pkg -Force
           $log = Join-Path $env:TEMP 'PT2VHF-Sat-Tool-update-helper.log'
           foreach ($f in @($log, (Join-Path $env:TEMP 'PT2VHF-Sat-Tool-update-result.txt'), (Join-Path $env:TEMP 'PT2VHF-Sat-Tool-update-helper.out'))) { Remove-Item $f -ErrorAction SilentlyContinue }
-          $env:PT2VHF_SELFTEST_OTA = $pkg; $env:PT2VHF_SELFTEST_OTA_VERSION = '1.9.8'; $env:PT2VHF_SELFTEST_OTA_DELAY_MS = '20000'
+          $env:PT2VHF_SELFTEST_OTA = $pkg; $env:PT2VHF_SELFTEST_OTA_VERSION = '1.9.9'; $env:PT2VHF_SELFTEST_OTA_DELAY_MS = '20000'
           $app = Start-Process -FilePath $exe -WorkingDirectory $dir -PassThru
           $null = $app.Handle
           Remove-Item Env:PT2VHF_SELFTEST_OTA, Env:PT2VHF_SELFTEST_OTA_VERSION, Env:PT2VHF_SELFTEST_OTA_DELAY_MS
@@ -294,12 +289,12 @@ jobs:
       - name: Checksums
         shell: pwsh
         run: |
-          $items = Get-ChildItem 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-*' -File
+          $items = Get-ChildItem 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-*' -File
           $lines = foreach ($item in $items) {
             $hash = (Get-FileHash $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($item.Name)"
           }
-          $lines | Set-Content -Path 'dist/PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}-SHA256.txt' -Encoding Ascii
+          $lines | Set-Content -Path 'dist/PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}-SHA256.txt' -Encoding Ascii
       - name: Enviar pacotes Windows diretamente à GitHub Release (sem artifacts)
         if: github.event_name != 'pull_request'
         shell: pwsh
@@ -307,7 +302,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.prepare_release.outputs.release_tag }}
         run: |
-          $files = @(Get-ChildItem 'dist/PT2VHF-Sat-Tool-v1.9.8-Win11-x64-*' -File | ForEach-Object { $_.FullName })
+          $files = @(Get-ChildItem 'dist/PT2VHF-Sat-Tool-v1.9.9-Win11-x64-*' -File | ForEach-Object { $_.FullName })
           if ($files.Count -ne 3) { throw "Esperados 3 arquivos Windows; encontrados $($files.Count)" }
           gh release upload $env:RELEASE_TAG @files --repo $env:GITHUB_REPOSITORY --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Falha no upload Windows para a GitHub Release' }
@@ -368,11 +363,11 @@ jobs:
       - name: Empacotar
         run: |
           mkdir -p out
-          base="PT2VHF-Sat-Tool-v1.9.8-${{ matrix.target }}"
-          app="PT2VHF-Sat-Tool-v1.9.8"   # nome com a versão (pasta, executável e .app)
+          base="PT2VHF-Sat-Tool-v1.9.9-${{ matrix.target }}"
+          app="PT2VHF-Sat-Tool-v1.9.9"   # nome com a versão (pasta, executável e .app)
           if [ "$RUNNER_OS" = macOS ]; then
             mkdir -p dmg && mv dist/PT2VHF-Sat-Tool.app "dmg/$app.app"
-            hdiutil create -volname "PT2VHF Sat Tool v1.9.8" -srcfolder dmg -ov -format UDZO "out/$base.dmg"
+            hdiutil create -volname "PT2VHF Sat Tool v1.9.9" -srcfolder dmg -ov -format UDZO "out/$base.dmg"
           else
             cp linux/rtl-sdr.rules linux/LEIA-ME-RTL-SDR.txt dist/PT2VHF-Sat-Tool/
             mv dist/PT2VHF-Sat-Tool/PT2VHF-Sat-Tool "dist/PT2VHF-Sat-Tool/$app"
@@ -424,22 +419,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release --pattern 'PT2VHF-Sat-Tool-v1.9.8-*'
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release --pattern 'PT2VHF-Sat-Tool-v1.9.9-*'
       - name: Validar pacotes (Windows, Linux .tar.gz e .deb, macOS) e SHA-256
         run: |
           set -euo pipefail
           for file in \
-            PT2VHF-Sat-Tool-v1.9.8-Win11-x64-Setup.exe \
-            PT2VHF-Sat-Tool-v1.9.8-Win11-x64-Portable.exe \
-            PT2VHF-Sat-Tool-v1.9.8-Linux-x64.tar.gz \
-            PT2VHF-Sat-Tool-v1.9.8-Linux-x64.deb \
-            PT2VHF-Sat-Tool-v1.9.8-macOS-arm64.dmg \
-            PT2VHF-Sat-Tool-v1.9.8-Win11-x64-SHA256.txt; do
+            PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Setup.exe \
+            PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Portable.exe \
+            PT2VHF-Sat-Tool-v1.9.9-Linux-x64.tar.gz \
+            PT2VHF-Sat-Tool-v1.9.9-Linux-x64.deb \
+            PT2VHF-Sat-Tool-v1.9.9-macOS-arm64.dmg \
+            PT2VHF-Sat-Tool-v1.9.9-Win11-x64-SHA256.txt; do
             test -s "release/$file" || { echo "::error::Pacote ausente: $file"; exit 1; }
           done
           cd release
-          sed -i 's/\r$//' PT2VHF-Sat-Tool-v1.9.8-Win11-x64-SHA256.txt
-          sha256sum --check PT2VHF-Sat-Tool-v1.9.8-Win11-x64-SHA256.txt
+          sed -i 's/\r$//' PT2VHF-Sat-Tool-v1.9.9-Win11-x64-SHA256.txt
+          sha256sum --check PT2VHF-Sat-Tool-v1.9.9-Win11-x64-SHA256.txt
 
   publish_site:
     name: Atualizar o site e liberar a versão
@@ -465,7 +460,7 @@ jobs:
       - name: Baixar pacotes verificados diretamente da Release
         run: |
           mkdir -p release
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release --pattern 'PT2VHF-Sat-Tool-v1.9.8-*'
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release --pattern 'PT2VHF-Sat-Tool-v1.9.9-*'
       - name: Checkout repositório do site
         uses: actions/checkout@v4
         with:
@@ -475,8 +470,8 @@ jobs:
           path: site
       - name: Atualizar instaladores, contadores e OTA
         run: |
-          python3 scripts/publish_sat_to_site.py --version 1.9.8 --release-dir release --site-dir site \
-            --notes 'v1.9.8: correções de estabilidade encontradas numa análise completa do código: configurações corrompidas não impedem mais o programa de abrir (abre com os padrões e guarda uma cópia); parar a gravação do RTL-SDR não derruba mais a recepção; FT-817/818 e Hamlib rigctld liberam a porta quando a conexão falha e o rigctld não troca mais as respostas depois de uma demora; painel web só no computador recusa endereços de outros sites; telemetria sem internet não fica consultando o SatNOGS a cada quadro. Windows x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
+          python3 scripts/publish_sat_to_site.py --version 1.9.9 --release-dir release --site-dir site \
+            --notes 'v1.9.9: SO-131 (UNNE-1B/HADES-E2, NORAD 101101, repetidor FM 145,925/436,888 MHz) marcado por padrão, também nas instalações existentes; abrir o programa de novo traz para a frente a janela já aberta (uma cópia só); nova tela Apoie o projeto (Pix com QR Code, Buy Me a Coffee e GitHub Sponsors); faixa de 70 cm a partir de 400 MHz; edição Windows 7 aposentada. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
       - name: Commit e push no site (Hostinger)
         working-directory: site
         run: |
@@ -486,7 +481,7 @@ jobs:
             echo 'Pacotes desta versão já estão no site.'
             exit 0
           fi
-          git -c user.name='PT2VHF CI' -c user.email='ci@pt2vhf.com' commit -m 'release(sat): binários oficiais v1.9.8'
+          git -c user.name='PT2VHF CI' -c user.email='ci@pt2vhf.com' commit -m 'release(sat): binários oficiais v1.9.9'
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep $((i*5))

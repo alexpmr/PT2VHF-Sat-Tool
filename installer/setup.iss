@@ -1,5 +1,5 @@
 #define AppName "PT2VHF Sat Tool"
-#define AppVersion "1.9.8"
+#define AppVersion "1.9.9"
 ; v1.7.2: o executavel instalado leva a versao no nome (PT2VHF-Sat-Tool-v1.7.2.exe)
 #define AppExe "PT2VHF-Sat-Tool-v" + AppVersion + ".exe"
 #ifndef BuildFlavor
@@ -12,13 +12,8 @@
   #define TargetArch "x64compatible"
 #endif
 [Setup]
-; Win7/Qt5 and modern Win10/11/Qt6 have separate install identities to prevent overwriting
-; an older (legacy Qt5) edition with a Qt6 executable by accident.
-#if BuildFlavor == "Win7-x86"
-AppId={{733AA8A2-ABBD-41FA-8D26-BDE04044D23B}
-#else
+; v1.9.9: só Windows 10/11 x64 (a edição Windows 7, com AppId 733AA8A2-..., foi aposentada).
 AppId={{833AA8A2-ABBD-41FA-8D26-BDE04044D23B}
-#endif
 #if BuildFlavor == "Win11-x64"
 AppName={#AppName} (Windows 10/11 x64)
 #else

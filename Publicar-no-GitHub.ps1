@@ -32,7 +32,7 @@ if (-not $identityName -or -not $identityEmail) {
   throw 'Identidade Git nao configurada.'
 }
 
-foreach ($entry in @('.github', '.gitignore', 'BACKLOG.md', 'README.md', 'installer', 'scripts', 'Gerar-Instalador-e-Portable.cmd', 'requirements-win7.txt', 'requirements-win11.txt', 'requirements.txt', 'run.py', 'sat_tool', 'tests')) {
+foreach ($entry in @('.github', '.gitignore', 'BACKLOG.md', 'README.md', 'installer', 'scripts', 'Gerar-Instalador-e-Portable.cmd', 'requirements-win11.txt', 'requirements.txt', 'run.py', 'sat_tool', 'tests')) {
   Copy-Item -LiteralPath (Join-Path $source $entry) -Destination (Join-Path $target $entry) -Recurse -Force
 }
 Run-Git -Parameters @('-C', $target, 'add', '--all')

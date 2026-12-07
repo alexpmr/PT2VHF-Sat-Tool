@@ -152,7 +152,7 @@
 "Auto-CAT folgt dem Doppler immer, auch unter dem Horizont, solange aktiviert und CAT verbunden. Erfordert SAT ON, aktuelle Ephemeriden und gültiges Crossband-Profil",
 "schaltet nie PTT.",
 "CAT-Steuerung des TS-2000",
-"Verteilung: Windows 10/11 x64 (Setup und Portable), Linux x64 und macOS Apple Silicon. Win7 pausiert.",
+"Verteilung: Windows 10/11 x64 (Setup und Portable), Linux x64 und macOS Apple Silicon.",
 "Offizielle Website und Downloads: https://www.pt2vhf.com/sat",
 "MIT-Lizenz",
 "Auto-CAT aktiviert",

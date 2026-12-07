@@ -260,11 +260,8 @@ def install(qt):
         return
     _STATE["installed"] = True
     from .qt_compat import QT_BINDING
-    if QT_BINDING == "PySide6":
-        from PySide6.QtWidgets import QAbstractButton, QWidget, QGroupBox, QLineEdit, QLabel, QProgressDialog, QTabWidget
-        from PySide6.QtGui import QAction
-    else:  # pragma: no cover
-        from PySide2.QtWidgets import QAbstractButton, QWidget, QGroupBox, QLineEdit, QLabel, QProgressDialog, QTabWidget, QAction
+    from PySide6.QtWidgets import QAbstractButton, QWidget, QGroupBox, QLineEdit, QLabel, QProgressDialog, QTabWidget
+    from PySide6.QtGui import QAction
     _wrap_text_setter(QLabel, "setText", "text")
     _wrap_text_setter(QAbstractButton, "setText", "text")
     _wrap_text_setter(QWidget, "setToolTip", "toolTip")
@@ -356,10 +353,7 @@ class PolishTranslator:
                 except Exception:
                     pass
                 return False
-        try:
-            from PySide6.QtCore import QEvent
-        except ImportError:  # pragma: no cover
-            from PySide2.QtCore import QEvent
+        from PySide6.QtCore import QEvent
         global _POLISH
         _POLISH = QEvent.Polish
         self.filter = _Filter()

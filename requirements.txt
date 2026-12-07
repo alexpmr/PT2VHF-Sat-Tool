@@ -1,2 +1,2 @@
-# Modern developer environment; see requirements-win7.txt for the legacy build.
+# Ambiente de desenvolvimento (PySide6/Qt 6). v1.9.9: edição Windows 7 aposentada.
 -r requirements-win11.txt

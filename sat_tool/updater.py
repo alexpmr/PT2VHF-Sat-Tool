@@ -55,7 +55,7 @@ def install_flavor(qt_binding: str, *, frozen: Optional[bool] = None, exe_path: 
         return None
     root = (exe_path or Path(sys.executable)).resolve().parent
     portable = (root / 'portable.flag').exists() or (exe_path or Path(sys.executable)).stem.casefold().endswith('-portable')
-    variant = 'Win7-x86' if qt_binding == 'PySide2' else 'Win11-x64'
+    variant = 'Win11-x64'   # v1.9.9: edição Windows 7 aposentada
     return variant, ('Portable' if portable else 'Setup')
 
 

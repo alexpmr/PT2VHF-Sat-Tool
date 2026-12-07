@@ -20,10 +20,7 @@ import logging
 from .qt_compat import (QApplication, QDialog, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
                         QPixmap, QPlainTextEdit, QPushButton, QScrollArea, Qt, QTimer, QUrl, QVBoxLayout, QWidget)
 
-try:
-    from PySide6.QtGui import QColor, QDesktopServices, QImage, QPainter
-except ImportError:  # pragma: no cover - PySide2
-    from PySide2.QtGui import QColor, QDesktopServices, QImage, QPainter
+from PySide6.QtGui import QColor, QDesktopServices, QImage, QPainter
 
 LOG = logging.getLogger("pt2vhf.sattool")
 
