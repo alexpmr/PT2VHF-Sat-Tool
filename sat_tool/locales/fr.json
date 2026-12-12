@@ -540,5 +540,7 @@
 "Code copié. Collez-le dans l'application de votre banque et vérifiez le bénéficiaire.",
 "Montant libre : saisissez le montant dans l'application de la banque.",
 "Montant : R$ {}",
-"PT2VHF Sat Tool est 100 % gratuit, sans publicité et sans abonnement. Contribuer est facultatif et ne change aucune fonction du programme."
+"PT2VHF Sat Tool est 100 % gratuit, sans publicité et sans abonnement. Contribuer est facultatif et ne change aucune fonction du programme.",
+"Satellite manuel…",
+"Saisir à la main le nom, le TLE et les fréquences d’un satellite récemment lancé, pas encore sur CelesTrak ni SatNOGS"
 ]

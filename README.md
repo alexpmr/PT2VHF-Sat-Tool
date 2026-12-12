@@ -4,17 +4,17 @@
 
 ## Downloads — Windows, Linux e macOS
 
-**PT2VHF Sat Tool v1.10.0 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
+**PT2VHF Sat Tool v1.10.1 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
 
 **Novo site oficial: [www.PT2VHF.com](https://www.pt2vhf.com/sat)** — downloads (Setup e Portátil), novas versões e somas SHA-256 ficam no site. A partir da v1.3.14 o atualizador consulta exclusivamente `https://www.pt2vhf.com/update.php?product=sat`.
 
 | Edição | Download direto |
 | --- | --- |
-| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Win11-x64-Setup.exe) |
-| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Win11-x64-Portable.exe) |
-| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Linux-x64.tar.gz) |
-| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Linux-x64.deb) |
-| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-macOS-arm64.dmg) |
+| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.1-Win11-x64-Setup.exe) |
+| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.1-Win11-x64-Portable.exe) |
+| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.1-Linux-x64.tar.gz) |
+| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.1-Linux-x64.deb) |
+| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.1-macOS-arm64.dmg) |
 
 O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também atende ao Windows 10 1809+.
 
@@ -46,7 +46,16 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 4. Se outro computador/celular não alcançar a página, use **Liberar no firewall do Windows** (regra só para a porta, perfil Privado, só a rede local; o Windows pede confirmação) e confira na lista **Endereços desta máquina** o IPv4 da mesma rede do outro aparelho. Não configure redirecionamento de porta no roteador.
 5. Opcional: **Permitir controle pela rede (sem PTT)** com **PIN da estação** (4 a 12 dígitos). O navegador passa a poder escolher satélite, ligar/desligar Auto CAT, A/B, RX ONLY e rastrear/estacionar/PARAR o rotor. Cada ação pede o PIN e vai para o log com o IP; PTT/TX nunca é acionado pela rede.
 
-**Escopo do painel Web v1.10.0:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+**Escopo do painel Web v1.10.1:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+
+## Novidades v1.10.1 — satélite manual
+
+- Novo botão **Satélite manual…** na aba **Satélites**: cadastre à mão um satélite recém-lançado que ainda não está na
+  CelesTrak nem no SatNOGS. Cole o TLE (2 ou 3 linhas), dê um nome e, se souber, informe descida, subida, modo e CTCSS.
+- O programa confere o TLE (formato, soma de verificação, número de catálogo) e mostra NORAD, época, idade, inclinação
+  e período. TLE com mais de 14 dias recebe aviso.
+- O satélite entra marcado na lista, nas passagens, no mapa e no Doppler pelo CAT, com as frequências informadas.
+  Dá para editar e apagar. Quando a CelesTrak publicar um TLE mais novo do mesmo NORAD, o programa passa a usar o oficial.
 
 ## Novidades v1.10.0 — privacidade no instalador e assinatura de código
 

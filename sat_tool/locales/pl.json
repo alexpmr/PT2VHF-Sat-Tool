@@ -540,5 +540,7 @@
 "Kod skopiowany. Wklej go w aplikacji banku i sprawdź odbiorcę.",
 "Dowolna kwota: podaj kwotę w aplikacji banku.",
 "Kwota: R$ {}",
-"PT2VHF Sat Tool jest w 100% darmowy, bez reklam i bez subskrypcji. Wsparcie jest dobrowolne i nie zmienia żadnej funkcji programu."
+"PT2VHF Sat Tool jest w 100% darmowy, bez reklam i bez subskrypcji. Wsparcie jest dobrowolne i nie zmienia żadnej funkcji programu.",
+"Satelita ręczny…",
+"Wpisz ręcznie nazwę, TLE i częstotliwości nowo wystrzelonego satelity, którego nie ma jeszcze w CelesTrak ani SatNOGS"
 ]
