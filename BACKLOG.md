@@ -231,6 +231,15 @@
 
 ## Pendentes
 
+- **Entrada manual de satélite (nome, TLE, tudo manual)** (registrado em 12/12/2026, pedido do operador: "Faz uma
+  entrada manual de satélite, entra com o nome, TLE Tudo manual pra um satélite. Isso é útil quando o satélite é muito
+  novo (lançamento recente)"; só registrar, implementar na próxima versão pedida)
+  - [ ] Tela para cadastrar um satélite à mão: nome, NORAD (opcional ou provisório) e as duas linhas do TLE coladas,
+    com validação (formato, checksum, época) e prévia da próxima passagem.
+  - [ ] Frequências e modos manuais (subida/descida, modo, CTCSS) para o Doppler/CAT, sem depender do SatNOGS.
+  - [ ] Satélite manual aparece marcado na lista e nas passagens, salvo nas configurações; editar e apagar; aviso quando
+    a época do TLE estiver velha. Se depois a CelesTrak/SatNOGS passarem a ter o mesmo NORAD, oferecer trocar pelo oficial.
+
 - **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do
   operador: "assinar os binários Windows deste projeto com o plano gratuito da SignPath Foundation, como fiz no APRS Client")
   - [x] CI preparado: etapas de assinatura no `windows.yml` (EXE do programa e Portátil antes do Inno Setup; depois o
