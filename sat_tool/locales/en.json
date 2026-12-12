@@ -540,5 +540,7 @@
 "Code copied. Paste it into your bank's app and check the beneficiary.",
 "Open amount: enter the amount in your bank's app.",
 "Amount: R$ {}",
-"PT2VHF Sat Tool is 100% free, with no advertising and no subscription. Contributing is optional and does not change any feature of the program."
+"PT2VHF Sat Tool is 100% free, with no advertising and no subscription. Contributing is optional and does not change any feature of the program.",
+"Manual satellite…",
+"Enter by hand the name, TLE and frequencies of a newly launched satellite that is not yet on CelesTrak or SatNOGS"
 ]

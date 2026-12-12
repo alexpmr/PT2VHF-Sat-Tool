@@ -33,6 +33,7 @@ from .passfmt import radial_kmh_text
 from .appearance import DEFAULTS as THEME_DEFAULTS
 from .rotor_ui import RotorUiMixin
 from .cat import TS2000, available_ports, decode_satellite_status
+from . import manual_sats
 from .catalog import refresh_orbits, load_orbits, refresh_transmitters, refresh_all_transmitters, load_transmitters, age_hours, satellite_search_text, normalized_satellite_search, DEFAULT_GROUPS
 from .config import Config, DEFAULT_SATELLITES, DEFAULT_SATELLITE_NAMES
 from .geolocation import GeoFix
@@ -953,11 +954,15 @@ class MainWindow(RotorUiMixin, QMainWindow):
             "Consulta frequências de TODOS os satélites do catálogo, inclusive não selecionados. "
             "Pode envolver milhares de consultas; há confirmação, progresso e cancelamento.")
         self.refresh_catalog_freq.clicked.connect(self.refresh_catalog_transmitters)
+        self.manual_sat_btn=QPushButton("Satélite manual…")
+        self.manual_sat_btn.setToolTip("Cadastrar à mão nome, TLE e frequências de um satélite recém-lançado, "
+                                       "que ainda não está na CelesTrak nem no SatNOGS")
+        self.manual_sat_btn.clicked.connect(self.open_manual_satellites)
         self.stop_catalog_freq=QPushButton("Cancelar download")
         self.stop_catalog_freq.clicked.connect(self.cancel_catalog_transmitters)
         self.stop_catalog_freq.setEnabled(False)
         for widget in (self.scope_filtered,self.mark_catalog_all,self.mark_catalog_none,
-                       self.refresh_catalog_freq,self.stop_catalog_freq):
+                       self.refresh_catalog_freq,self.stop_catalog_freq,self.manual_sat_btn):
             catalog_actions.addWidget(widget)
         catalog_actions.addStretch(1)
         catalog_layout.addLayout(catalog_actions)
@@ -2362,6 +2367,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
 
     def populate_catalog(self, objects):
         old=self.sat_combo.currentData() or self.config.values.get('selected_norad')
+        # v1.10.1: satélites cadastrados à mão (lançamento recente) entram no catálogo
+        objects=manual_sats.merge_into(list(objects or []),manual_sats.load(self.config.dir))
         self.omm={str(o['NORAD_CAT_ID']):o for o in objects if o.get('NORAD_CAT_ID')}
         self.apply_named_defaults()
         self.plan_satellites.clear()
@@ -2376,6 +2383,27 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.refresh_satellite_table()
         self.refresh_tracked_table()
         self.refresh_passes()
+
+    def open_manual_satellites(self):
+        from .manual_sat_dialog import ManualSatelliteDialog
+        dialog=ManualSatelliteDialog(self.config.dir,self)
+        dialog.saved.connect(self.manual_satellite_saved)
+        dialog.removed.connect(self.manual_satellite_removed)
+        dialog.exec()
+
+    def manual_satellite_saved(self,norad):
+        selection=self.config.values.get("satellite_selection")
+        if selection is None:   # seleção automática: passa a explícita, com o que já está marcado
+            selection=list(self.enabled_satellite_ids())
+        if str(norad) not in [str(n) for n in selection]:
+            self.config.values["satellite_selection"]=[str(n) for n in selection]+[str(norad)]
+            self.config.save()
+        self.populate_catalog(load_orbits(self.config.dir))
+        self.log(f"Satélite manual salvo: NORAD {norad}")
+
+    def manual_satellite_removed(self,norad):
+        self.populate_catalog(load_orbits(self.config.dir))
+        self.log(f"Satélite manual apagado: NORAD {norad}")
 
     def catalog_filtered_ids(self):
         """Full search result including off-screen rows, not just the first page."""
@@ -2470,7 +2498,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
             # v1.9.7: marcados e satélites padrão buscados pelo NORAD ("defaults", ex.: IO-86 fora dos grupos)
             # aparecem com qualquer filtro de categoria; antes sumiam da lista
             cats=obj.get("CATEGORIES",["amateur"])
-            if not categories.intersection(cats) and ident not in checked and "defaults" not in cats:
+            if (not categories.intersection(cats) and ident not in checked and "defaults" not in cats
+                    and manual_sats.CATEGORY not in cats):
                 continue
             if query and query not in satellite_search_text(ident,obj):
                 continue

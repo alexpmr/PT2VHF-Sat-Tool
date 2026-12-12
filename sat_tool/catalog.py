@@ -309,7 +309,10 @@ def refresh_all_transmitters(data_dir: Path, ids, progress=None, cancel=None) ->
 
 def load_transmitters(data_dir: Path, norad: int):
     file = cache_path(data_dir, f"tx_{norad}.json")
-    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
+    rows = json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
+    # v1.10.1: frequências do satélite cadastrado à mão vêm primeiro (lançamento recente, sem SatNOGS)
+    from .manual_sats import manual_transmitters
+    return manual_transmitters(data_dir, norad) + rows
 
 
 def age_hours(data_dir: Path, name: str) -> float | None:

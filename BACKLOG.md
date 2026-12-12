@@ -234,11 +234,18 @@
 - **Entrada manual de satélite (nome, TLE, tudo manual)** (registrado em 12/12/2026, pedido do operador: "Faz uma
   entrada manual de satélite, entra com o nome, TLE Tudo manual pra um satélite. Isso é útil quando o satélite é muito
   novo (lançamento recente)"; só registrar, implementar na próxima versão pedida)
-  - [ ] Tela para cadastrar um satélite à mão: nome, NORAD (opcional ou provisório) e as duas linhas do TLE coladas,
+  - [x] Tela para cadastrar um satélite à mão: nome, NORAD (opcional ou provisório) e as duas linhas do TLE coladas,
     com validação (formato, checksum, época) e prévia da próxima passagem.
-  - [ ] Frequências e modos manuais (subida/descida, modo, CTCSS) para o Doppler/CAT, sem depender do SatNOGS.
-  - [ ] Satélite manual aparece marcado na lista e nas passagens, salvo nas configurações; editar e apagar; aviso quando
+  - [x] Frequências e modos manuais (subida/descida, modo, CTCSS) para o Doppler/CAT, sem depender do SatNOGS.
+  - [x] Satélite manual aparece marcado na lista e nas passagens, salvo nas configurações; editar e apagar; aviso quando
     a época do TLE estiver velha. Se depois a CelesTrak/SatNOGS passarem a ter o mesmo NORAD, oferecer trocar pelo oficial.
+  - **Feito (1.10.1)** (pedido do operador em 12/12/2026: "implemente o backlog, suba no site e gere o vídeo"): botão
+    "Satélite manual…" na aba Satélites (`sat_tool/manual_sat_dialog.py`); `sat_tool/manual_sats.py` confere o TLE
+    (2/3 linhas, 69 caracteres, checksum, mesmo catálogo, Alpha-5) e guarda em `manual_satellites.json`; categoria
+    `manual` aparece com qualquer filtro; frequências viram transmissor no formato do SatNOGS em `load_transmitters`
+    (vem primeiro); ao salvar, o NORAD é marcado na seleção. A troca pelo oficial é automática: TLE oficial com época
+    mais nova vence e o nome manual vira apelido de busca. A "prévia da próxima passagem" ficou como resumo da órbita
+    (época, idade, inclinação, período). Teste tests/test_v1101_manual_satellite.py.
 
 - **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do
   operador: "assinar os binários Windows deste projeto com o plano gratuito da SignPath Foundation, como fiz no APRS Client")
