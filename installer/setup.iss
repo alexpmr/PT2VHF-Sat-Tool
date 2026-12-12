@@ -1,5 +1,5 @@
 #define AppName "PT2VHF Sat Tool"
-#define AppVersion "1.9.9"
+#define AppVersion "1.10.0"
 ; v1.7.2: o executavel instalado leva a versao no nome (PT2VHF-Sat-Tool-v1.7.2.exe)
 #define AppExe "PT2VHF-Sat-Tool-v" + AppVersion + ".exe"
 #ifndef BuildFlavor
@@ -12,7 +12,7 @@
   #define TargetArch "x64compatible"
 #endif
 [Setup]
-; v1.9.9: só Windows 10/11 x64 (a edição Windows 7, com AppId 733AA8A2-..., foi aposentada).
+; v1.10.0: só Windows 10/11 x64 (a edição Windows 7, com AppId 733AA8A2-..., foi aposentada).
 AppId={{833AA8A2-ABBD-41FA-8D26-BDE04044D23B}
 #if BuildFlavor == "Win11-x64"
 AppName={#AppName} (Windows 10/11 x64)
@@ -22,6 +22,14 @@ AppName={#AppName} ({#BuildFlavor})
 AppVersion={#AppVersion}
 AppPublisher=PT2VHF
 AppPublisherURL=https://www.pt2vhf.com/sat
+; SignPath Foundation: nome do produto e versão nos metadados do Setup.exe (iguais aos do EXE do PyInstaller)
+VersionInfoProductName={#AppName}
+VersionInfoProductVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoCompany=PT2VHF
+VersionInfoDescription={#AppName} Setup
 DefaultDirName={localappdata}\Programs\PT2VHF Sat Tool {#BuildFlavor}
 DefaultGroupName=PT2VHF Sat Tool {#BuildFlavor}
 OutputDir=..\dist
@@ -36,11 +44,15 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion={#MinTarget}
 PrivilegesRequired=lowest
 WizardStyle=modern
+; v1.10.0 (SignPath, "Respect user privacy"): política de privacidade mostrada antes de instalar
+InfoBeforeFile=privacidade.txt
 UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=yes
 CloseApplicationsFilter=*.exe,*.dll,*.pak,*.dat,*.bin
 RestartApplications=no
 AppMutex=PT2VHF_Sat_Tool_Running
+[UninstallDelete]
+Type: files; Name: "{app}\installer-choices.json"
 [InstallDelete]
 ; executaveis de versoes anteriores (nome fixo antigo e nomes com versao)
 Type: files; Name: "{app}\PT2VHF-Sat-Tool.exe"
@@ -53,7 +65,10 @@ Name: "{group}\PT2VHF Sat Tool"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\PT2VHF Sat Tool {#BuildFlavor}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 [Tasks]
 Name: "desktopicon"; Description: "Criar atalho na Área de Trabalho"; GroupDescription: "Atalhos adicionais:"
-Name: "rtlsdr"; Description: "Preparar RTL-SDR (instala o driver WinUSB somente na interface 0 do dongle)"; GroupDescription: "Receptor SDR:"
+; v1.10.0: o indicativo vai para a lista de usuários de www.pt2vhf.com/sat; desmarcar grava share_callsign=false
+Name: "sharecallsign"; Description: "Informar meu indicativo à lista de usuários em www.pt2vhf.com/sat (Share my callsign; muda depois em Configurações > Geral)"; GroupDescription: "Privacidade:"
+; v1.10.0 (SignPath, "Announce system changes"): o wdi-simple --stealth-cert põe um certificado autoassinado nos repositórios confiáveis
+Name: "rtlsdr"; Description: "Preparar RTL-SDR: instala o driver WinUSB só na interface 0 do dongle e, para isso, um certificado autoassinado (criado só para este driver) nos certificados confiáveis do Windows"; GroupDescription: "Receptor SDR:"
 [Run]
 Filename: "{app}\_internal\drivers\wdi-simple.exe"; Parameters: "-n ""RTL2832U (PT2VHF Sat Tool)"" -m Realtek -v 0x0BDA -p 0x2838 -i 0 -t 0 -f rtlsdr_2838_pt2vhf.inf -d ""{tmp}\rtlsdr"" --stealth-cert -s -o 60000"; StatusMsg: "Preparando driver do RTL-SDR (WinUSB)..."; Flags: runhidden waituntilterminated skipifdoesntexist; Tasks: rtlsdr; Check: not WizardSilent and not IsOta
 Filename: "{app}\_internal\drivers\wdi-simple.exe"; Parameters: "-n ""RTL2832U (PT2VHF Sat Tool)"" -m Realtek -v 0x0BDA -p 0x2832 -i 0 -t 0 -f rtlsdr_2832_pt2vhf.inf -d ""{tmp}\rtlsdr"" --stealth-cert -s -o 60000"; Flags: runhidden waituntilterminated skipifdoesntexist; Tasks: rtlsdr; Check: not WizardSilent and not IsOta
@@ -70,4 +85,21 @@ begin
   for I := 1 to ParamCount do
     if CompareText(ParamStr(I), '/OTA') = 0 then
       Result := True;
+end;
+
+// v1.10.0: grava a escolha de privacidade ao lado do EXE; o programa aplica uma vez por instalação (config.py).
+// O OTA não grava, para não desfazer o que o operador mudou depois em Configurações.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Share: String;
+begin
+  if (CurStep = ssPostInstall) and not IsOta then
+  begin
+    if WizardIsTaskSelected('sharecallsign') then
+      Share := 'true'
+    else
+      Share := 'false';
+    SaveStringToFile(ExpandConstant('{app}\installer-choices.json'),
+      '{"id": "' + GetDateTimeString('yyyymmddhhnnss', #0, #0) + '", "share_callsign": ' + Share + '}', False);
+  end;
 end;

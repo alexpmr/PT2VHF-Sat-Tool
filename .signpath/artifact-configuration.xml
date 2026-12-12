@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Configuração de artefato da SignPath (copiar para app.signpath.io > Project > Artifact Configurations).
+  O CI envia um ZIP (actions/upload-artifact) com os EXEs do próprio projeto na raiz:
+    - pedido "app":   PT2VHF-Sat-Tool.exe (pasta do instalador) e PT2VHF-Sat-Tool-v<versão>-Win11-x64-Portable.exe
+    - pedido "setup": PT2VHF-Sat-Tool-v<versão>-Win11-x64-Setup.exe (Inno Setup, já com o EXE assinado dentro)
+  DLLs e binários de terceiros (Python, Qt, libwdi etc.) NÃO são assinados com o certificado da SignPath Foundation.
+  Metadados exigidos pela Foundation: product-name e product-version iguais em todos os arquivos.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="*.exe" min-occurs="1" max-occurs="2" product-name="PT2VHF Sat Tool" product-version="${version}">
+      <authenticode-sign description="PT2VHF Sat Tool" description-url="https://www.pt2vhf.com/sat" />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

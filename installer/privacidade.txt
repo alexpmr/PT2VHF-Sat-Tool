@@ -1,0 +1,58 @@
+﻿PT2VHF Sat Tool - Privacidade / Privacy
+========================================
+
+PORTUGUÊS
+
+O PT2VHF Sat Tool é gratuito, sem publicidade e sem rastreamento. Ele não cria
+conta, não envia telemetria de uso e não usa identificador do computador.
+
+O que o programa envia pela internet:
+
+1. Consulta de versão nova a www.pt2vhf.com (update.php), por padrão a cada
+   15 minutos: produto e edição do programa. Como em qualquer site, o servidor
+   recebe o endereço IP, que não é usado para identificar você.
+2. Indicativo da estação (opcional): junto com a consulta de versão, para a lista
+   pública de usuários em www.pt2vhf.com/sat (indicativo e o país do prefixo). Ligado por
+   padrão; desmarque a tarefa "Informar meu indicativo" na próxima tela ou mude
+   depois em Configurações > Geral. Nada além do indicativo é enviado.
+3. Downloads de dados públicos: elementos orbitais (CelesTrak, AMSAT, R4UAB) e
+   frequências (SatNOGS). Só baixam dados, sem enviar dados seus.
+4. Só quando você ativa: envio de telemetria ao SatNOGS, localização aproximada
+   pelo IP (ipwho.is), tela "Apoie o projeto" (lê www.pt2vhf.com/api/support.json)
+   e o painel web na rede local.
+
+Configurações e logs ficam só no seu computador (%APPDATA%\PT2VHF\SatTool).
+Política completa: https://www.pt2vhf.com/privacidade-sat
+
+Alterações no sistema: a tarefa opcional "Preparar RTL-SDR" instala o driver
+WinUSB na interface 0 do dongle RTL-SDR e, para isso, coloca um certificado
+autoassinado (criado só para este driver) nos repositórios de certificados
+confiáveis do Windows. Ela não roda nas atualizações automáticas.
+
+ENGLISH
+
+PT2VHF Sat Tool is free, with no ads and no tracking. It creates no account,
+sends no usage telemetry and uses no machine identifier.
+
+What the program sends over the internet:
+
+1. New version check to www.pt2vhf.com (update.php), every 15 minutes by
+   default: product and edition. As with any website, the server receives your
+   IP address, which is not used to identify you.
+2. Station callsign (optional): sent with the version check for the public user
+   list at www.pt2vhf.com/sat (callsign and the country of its prefix). On by default; untick the
+   "Share my callsign" task on the next page or change it later in Settings >
+   General. Nothing but the callsign is sent.
+3. Public data downloads: orbital elements (CelesTrak, AMSAT, R4UAB) and
+   frequencies (SatNOGS). Download only; none of your data is sent.
+4. Only when you turn them on: telemetry upload to SatNOGS, approximate location
+   by IP (ipwho.is), the "Support the project" screen (reads
+   www.pt2vhf.com/api/support.json) and the web panel on your local network.
+
+Settings and logs stay on your computer (%APPDATA%\PT2VHF\SatTool).
+Full policy: https://www.pt2vhf.com/privacidade-sat
+
+System changes: the optional "Prepare RTL-SDR" task installs the WinUSB driver on
+interface 0 of the RTL-SDR dongle and, to do so, places a self-signed certificate
+(created only for this driver) in the Windows trusted certificate stores. It never
+runs during automatic updates.
