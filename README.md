@@ -4,17 +4,17 @@
 
 ## Downloads — Windows, Linux e macOS
 
-**PT2VHF Sat Tool v1.9.9 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
+**PT2VHF Sat Tool v1.10.0 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
 
 **Novo site oficial: [www.PT2VHF.com](https://www.pt2vhf.com/sat)** — downloads (Setup e Portátil), novas versões e somas SHA-256 ficam no site. A partir da v1.3.14 o atualizador consulta exclusivamente `https://www.pt2vhf.com/update.php?product=sat`.
 
 | Edição | Download direto |
 | --- | --- |
-| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Setup.exe) |
-| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Win11-x64-Portable.exe) |
-| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Linux-x64.tar.gz) |
-| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-Linux-x64.deb) |
-| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.9.9-macOS-arm64.dmg) |
+| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Win11-x64-Setup.exe) |
+| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Win11-x64-Portable.exe) |
+| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Linux-x64.tar.gz) |
+| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-Linux-x64.deb) |
+| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.0-macOS-arm64.dmg) |
 
 O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também atende ao Windows 10 1809+.
 
@@ -46,7 +46,21 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 4. Se outro computador/celular não alcançar a página, use **Liberar no firewall do Windows** (regra só para a porta, perfil Privado, só a rede local; o Windows pede confirmação) e confira na lista **Endereços desta máquina** o IPv4 da mesma rede do outro aparelho. Não configure redirecionamento de porta no roteador.
 5. Opcional: **Permitir controle pela rede (sem PTT)** com **PIN da estação** (4 a 12 dígitos). O navegador passa a poder escolher satélite, ligar/desligar Auto CAT, A/B, RX ONLY e rastrear/estacionar/PARAR o rotor. Cada ação pede o PIN e vai para o log com o IP; PTT/TX nunca é acionado pela rede.
 
-**Escopo do painel Web v1.9.9:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+**Escopo do painel Web v1.10.0:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+
+## Novidades v1.10.0 — privacidade no instalador e assinatura de código
+
+- O instalador do Windows mostra a **política de privacidade** antes de instalar: o que o programa envia (consulta de
+  versão a www.pt2vhf.com e, se você quiser, o indicativo para a lista de usuários), o que só baixa (órbitas e
+  frequências) e o que só funciona quando você liga. Política completa em
+  [www.pt2vhf.com/privacidade-sat](https://www.pt2vhf.com/privacidade-sat).
+- Nova opção no instalador: **"Informar meu indicativo à lista de usuários"**. Desmarcada, o indicativo não é enviado
+  (a escolha vale para essa instalação; depois vale o que estiver em Configurações → Geral). Atualizações automáticas não
+  mexem nessa escolha.
+- A tarefa opcional **"Preparar RTL-SDR"** agora diz claramente que, além do driver WinUSB na interface 0 do dongle,
+  instala um certificado autoassinado (criado só para esse driver) nos certificados confiáveis do Windows.
+- Os executáveis levam nome do produto e versão nos metadados, e o CI está pronto para a assinatura de código gratuita
+  da SignPath Foundation (fica inativo até a aprovação do projeto).
 
 ## Novidades v1.9.9 — SO-131 por padrão, uma cópia só e Apoie o projeto
 

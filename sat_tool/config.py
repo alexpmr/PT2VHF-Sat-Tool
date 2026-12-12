@@ -29,6 +29,8 @@ DEFAULTS = {
     "update_interval_s": 1, "tune_threshold_hz": 1,
     "auto_doppler": False, "selected_norad": "",
     "version_check_minutes": 15, "include_prereleases": True, "share_callsign": True,
+    # v1.10.0: escolhas feitas no instalador (privacidade) aplicadas uma única vez por instalação
+    "installer_choices_applied": "",
     # Versão adiada pelo botão "Depois" do aviso de nova versão: {"version", "at"}.
     "update_prompt_snooze": {},
     "last_update_notice": "",
@@ -65,6 +67,19 @@ def application_dir() -> Path:
             return exe / "data"
     base = os.environ.get("APPDATA") if sys.platform == "win32" else os.environ.get("XDG_CONFIG_HOME")
     return Path(base) / "PT2VHF" / "SatTool" if base else Path.home() / ".config" / "PT2VHF" / "SatTool"
+
+
+def installer_choices_file() -> Path | None:
+    """Arquivo gravado pelo instalador do Windows ao lado do EXE (só na versão instalada, não na portátil)."""
+    override = os.environ.get("PT2VHF_INSTALLER_CHOICES")
+    if override:
+        return Path(override)
+    if not getattr(sys, 'frozen', False):
+        return None
+    exe = Path(sys.executable).resolve().parent
+    if (exe / "portable.flag").exists() or exe.stem.casefold().endswith("-portable"):
+        return None
+    return exe / "installer-choices.json"
 
 
 # v1.9.2: configurações gravadas por telas mais novas (rotor, aparência, display destacado, painel SDR)
@@ -161,6 +176,31 @@ class Config:
                     self.values["satellite_selection"] = merged
                 self.values["default_satellites_v1316_migrated"] = True
                 self.save()
+        self._apply_installer_choices(data is not None)
+
+    def _apply_installer_choices(self, persist: bool) -> None:
+        """v1.10.0: a tarefa de privacidade do instalador ("Informar meu indicativo…") vale uma vez por instalação.
+
+        O Setup grava installer-choices.json ao lado do EXE com um id novo a cada instalação manual (o OTA não grava);
+        depois disso vale o que o operador marcar em Configurações.
+        """
+        choices = installer_choices_file()
+        if choices is None or not choices.exists():
+            return
+        try:
+            data = json.loads(choices.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            return
+        if not isinstance(data, dict):
+            return
+        ident = str(data.get("id") or "")
+        if not ident or ident == self.values.get("installer_choices_applied"):
+            return
+        if isinstance(data.get("share_callsign"), bool):
+            self.values["share_callsign"] = data["share_callsign"]
+        self.values["installer_choices_applied"] = ident
+        if persist:
+            self.save()
 
     def _read_settings(self):
         """v1.9.8: settings.json ilegível (JSON quebrado, arquivo truncado) não impede mais o programa de abrir.

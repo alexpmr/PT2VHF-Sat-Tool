@@ -1,3 +1,14 @@
+## v1.10.0 (12/12/2026) — privacidade no instalador e preparo da assinatura SignPath
+
+> Pedido do operador (12/12/2026): "Se tiver algo no backlog, pode parar a geração do vídeo, implementar, subir no site
+> e fazer o vídeo dessa versão nova." Itens pendentes que dependiam só de código: os da SignPath (PR #47).
+
+- [x] CI da SignPath (PR #47) trazido para a main: etapas puladas sem os segredos; metadados de produto/versão nos EXEs.
+- [x] Política de privacidade no instalador, opção de não informar o indicativo e aviso do certificado do RTL-SDR
+  (detalhes no item da SignPath em Pendentes).
+- [x] Página de privacidade do SAT Tool no site (/privacidade-sat) e changelog da v1.10.0.
+- [ ] Testar no Windows real: tela de privacidade e tarefa desmarcada → indicativo fora da lista; OTA 1.9.9→1.10.0.
+
 ## v1.9.9 (07/12/2026) — Apoie o projeto (PT2VHF Support)
 
 > Registrado em 02/12/2026 a pedido do operador. Porta para o Sat Tool o módulo publicado no PT2VHF Mesh Analyzer
@@ -227,13 +238,19 @@
     produto/versão nos EXEs (`scripts/make_version_info.py`, `VersionInfo*` no `setup.iss`); configuração de artefato em
     `.signpath/artifact-configuration.xml`; testes em `tests/test_signpath_ci.py`.
   - [x] "Code signing policy" no README e na página /sat do site (PR no PT2VHF-Site).
-  - [ ] Privacidade (condição "Respect user privacy"): o indicativo vai para www.pt2vhf.com (`update.php?call=`) **ligado
+  - [x] Privacidade (condição "Respect user privacy"): o indicativo vai para www.pt2vhf.com (`update.php?call=`) **ligado
     por padrão** e a consulta de versão a cada 15 min também. A SignPath exige a) política de privacidade publicada,
     b) mostrada durante a instalação (ex.: `InfoBeforeFile` no Inno Setup) e c) opção no instalador para desligar
     (ex.: tarefa "Informar meu indicativo à lista de usuários" que grava `share_callsign`). Hoje só há a opção em Configurações.
-  - [ ] Página de política de privacidade do SAT Tool no site (a `privacidade.html` atual é só do APRS Client).
-  - [ ] Driver RTL-SDR: o `wdi-simple --stealth-cert` instala um certificado autoassinado no repositório confiável do
+  - [x] Página de política de privacidade do SAT Tool no site (a `privacidade.html` atual é só do APRS Client).
+  - [x] Driver RTL-SDR: o `wdi-simple --stealth-cert` instala um certificado autoassinado no repositório confiável do
     Windows; deixar isso explícito na tarefa do instalador (condição "Announce system changes").
+  - **Feito (1.10.0):** `InfoBeforeFile=privacidade.txt` (pt/en) no instalador; tarefa "Privacidade: Informar meu
+    indicativo à lista de usuários" (`sharecallsign`, marcada) grava `installer-choices.json` ao lado do EXE só em
+    instalação manual (o OTA não grava); `config.py` aplica `share_callsign` uma vez por instalação (id novo a cada
+    Setup) e depois vale Configurações → Geral; a tarefa do RTL-SDR diz que instala um certificado autoassinado nos
+    certificados confiáveis do Windows; página www.pt2vhf.com/privacidade-sat e link na política de assinatura do /sat.
+    Teste tests/test_v1100_privacy_installer.py.
   - [ ] MFA no GitHub e na SignPath para todos da equipe.
   - [ ] Enviar signpath.org/apply (depois do merge do PR do site) e, aprovado, configurar app.signpath.io e os segredos.
   - [ ] Primeira versão assinada: aprovar os dois pedidos de assinatura por release (EXEs e depois Setup) em app.signpath.io.
