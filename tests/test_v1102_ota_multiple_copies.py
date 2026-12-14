@@ -20,17 +20,14 @@ def test_ota_setup_closes_leftover_copies_before_appmutex_check():
     assert "''PT2VHF-Sat-Tool*''" in close and "-notlike ''*Setup*''" in close
 
 
-def test_ota_setups_install_one_at_a_time():
-    iss = _iss()
-    assert "OtaSetupMutexName = 'PT2VHF_Sat_Tool_OTA_Setup'" in iss
-    init = iss.split("function InitializeSetup(): Boolean;", 1)[1]
-    assert "DLLGetLastError = ERROR_ALREADY_EXISTS" in init
-    # espera o primeiro sumir e segue; ExitProcess(0) virava código 1 no Setup.exe (CI de 14/12/2026)
-    assert "while CheckForMutexes(OtaSetupMutexName)" in init
-    assert init.index("while CheckForMutexes(OtaSetupMutexName)") < init.index("CreateMutex(")
-    # chamadas a ExitProcess/CloseHandle/WaitForSingleObject derrubavam o Setup no CI (código 1)
-    for fn in ("ExitProcess@", "CloseHandle@", "WaitForSingleObject@"):
-        assert fn not in iss
+def test_only_one_updater_runs_at_a_time():
+    ps1 = (ROOT / "scripts" / "apply-update.ps1").read_text(encoding="utf-8")
+    assert "System.Threading.Mutex($false, 'PT2VHF_Sat_Tool_Updater')" in ps1
+    gate = ps1.index("PT2VHF_Sat_Tool_Updater")
+    assert gate < ps1.index("Get-Descendants $WaitPid")   # antes de esperar, instalar ou reabrir
+    assert "outro atualizador ja esta rodando" in ps1
+    # o Setup não cria mutex próprio: no CI, o segundo Setup nem iniciava (mesmo /LOG aberto pelo primeiro)
+    assert "OTA_Setup" not in _iss()
 
 
 def test_ci_reproduces_two_updaters_with_another_copy_open():

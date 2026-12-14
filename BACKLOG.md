@@ -254,9 +254,10 @@
     dois PIDs em cada rodada), que espera só o próprio PID. A cópia que sobrava segurava o AppMutex e o Setup em
     /SILENT /SUPPRESSMSGBOXES respondia Cancelar. Cada falha reabria duas cópias antigas, que tentavam de novo.
   - **Feito (1.10.2)**: `InitializeSetup` do `installer/setup.iss` (roda antes da checagem do AppMutex), só no OTA:
-    mutex `PT2VHF_Sat_Tool_OTA_Setup` faz um Setup instalar de cada vez (o segundo espera com CheckForMutexes o primeiro terminar e reinstala; chamar ExitProcess/CloseHandle/WaitForSingleObject derrubava o Setup com código 1 no CI); se o
-    AppMutex continuar presente após 15 s, fecha as cópias `PT2VHF-Sat-Tool*` (nunca `*Setup*`) com CloseMainWindow
-    e, após 20 s, à força. Corrige também o OTA a partir das versões antigas, cujo apply-update.ps1 não muda.
+    se o AppMutex continuar presente após 15 s, fecha as cópias `PT2VHF-Sat-Tool*` (nunca `*Setup*`) com
+    CloseMainWindow e, após 20 s, à força. Vale também para o OTA a partir das versões antigas. `apply-update.ps1`:
+    mutex `PT2VHF_Sat_Tool_Updater`, um atualizador por vez (o segundo sai sem instalar nem reabrir). O CI mostrou que
+    um segundo Setup simultâneo nem inicia (mesmo /LOG aberto pelo primeiro) e termina com código 1.
     CI: passo "OTA com outra cópia aberta e dois atualizadores ao mesmo tempo"; teste tests/test_v1102_ota_multiple_copies.py.
 
 - **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do

@@ -388,7 +388,7 @@ jobs:
         # v1.10.2 (relato de 14/12/2026: OTA 1.9.8 -> 1.9.9 com código 1, "Got EAbort exception"): duas cópias antigas
         # abertas abriam dois atualizadores; cada um esperava só o seu PID e a cópia que sobrava segurava o AppMutex.
         # Aqui o programa real fica aberto (segura o mutex) e dois atualizadores rodam juntos, cada um esperando um
-        # "programa" falso: o Setup tem de fechar a cópia, um só instalar e os dois terminarem com sucesso.
+        # "programa" falso: o Setup tem de fechar a cópia, um atualizador instala e o outro sai sem erro.
         if: matrix.target == 'Win11-x64'
         timeout-minutes: 15
         shell: pwsh
@@ -432,7 +432,9 @@ jobs:
           $procs | Stop-Process -Force -ErrorAction SilentlyContinue
           Get-Process -Name 'QtWebEngineProcess' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($dir) } | Stop-Process -Force -ErrorAction SilentlyContinue
           $text = Get-Content $log -Raw
-          if (([regex]::Matches($text, 'resultado: ok')).Count -ne 2) { throw 'OTA duplo: os dois atualizadores deviam terminar com resultado ok' }
+          if (([regex]::Matches($text, 'resultado: ok')).Count -ne 1) { throw 'OTA duplo: um atualizador devia instalar e terminar com resultado ok' }
+          if ($text -notmatch 'outro atualizador ja esta rodando') { throw 'OTA duplo: o segundo atualizador devia sair sem instalar' }
+          if ($text -match 'resultado: erro') { throw 'OTA duplo: um atualizador terminou com erro' }
           if ($text -match 'codigo 1') { throw 'OTA duplo: o Setup abortou com código 1 (cópia aberta segurando o AppMutex)' }
           if (-not $other.HasExited) { throw 'OTA duplo: a cópia que estava aberta não foi fechada' }
           if (@($procs | Where-Object { $_.Id -ne $other.Id }).Count -eq 0) { throw 'OTA duplo: o programa não reabriu' }
@@ -630,7 +632,7 @@ jobs:
       - name: Atualizar instaladores, contadores e OTA
         run: |
           python3 scripts/publish_sat_to_site.py --version 1.10.2 --release-dir release --site-dir site \
-            --notes 'v1.10.2: corrige a atualização automática que falhava com "código 1" quando havia mais de uma cópia do programa aberta (versões até a 1.9.8): o instalador agora fecha as cópias que sobram e deixa só um atualizador seguir. Inclui o satélite manual da v1.10.1. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
+            --notes 'v1.10.2: corrige a atualização automática que falhava com "código 1" quando havia mais de uma cópia do programa aberta (versões até a 1.9.8): o instalador agora fecha as cópias que sobram e só um atualizador roda por vez. Inclui o satélite manual da v1.10.1. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
       - name: Commit e push no site (Hostinger)
         working-directory: site
         run: |
