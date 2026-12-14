@@ -247,6 +247,18 @@
     mais nova vence e o nome manual vira apelido de busca. A "prévia da próxima passagem" ficou como resumo da órbita
     (época, idade, inclinação, período). Teste tests/test_v1101_manual_satellite.py.
 
+- **OTA falhava com "código 1" quando havia mais de uma cópia aberta** (relato do operador em 14/12/2026, OTA
+  1.9.8 → 1.9.9: "Instalador terminou com codigo 1 (o instalador nao iniciou; o programa pode ainda estar aberto)",
+  log do Inno "Defaulting to Cancel for suppressed message box ... is currently running" e "Got EAbort exception").
+  - [x] Causa: até a 1.9.8 dava para abrir várias cópias; cada cópia fez OTA e abriu o seu atualizador (o log mostra
+    dois PIDs em cada rodada), que espera só o próprio PID. A cópia que sobrava segurava o AppMutex e o Setup em
+    /SILENT /SUPPRESSMSGBOXES respondia Cancelar. Cada falha reabria duas cópias antigas, que tentavam de novo.
+  - **Feito (1.10.2)**: `InitializeSetup` do `installer/setup.iss` (roda antes da checagem do AppMutex), só no OTA:
+    mutex `PT2VHF_Sat_Tool_OTA_Setup` deixa um só Setup instalar (o segundo espera o primeiro e sai com 0); se o
+    AppMutex continuar presente após 15 s, fecha as cópias `PT2VHF-Sat-Tool*` (nunca `*Setup*`) com CloseMainWindow
+    e, após 20 s, à força. Corrige também o OTA a partir das versões antigas, cujo apply-update.ps1 não muda.
+    CI: passo "OTA com outra cópia aberta e dois atualizadores ao mesmo tempo"; teste tests/test_v1102_ota_multiple_copies.py.
+
 - **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do
   operador: "assinar os binários Windows deste projeto com o plano gratuito da SignPath Foundation, como fiz no APRS Client")
   - [x] CI preparado: etapas de assinatura no `windows.yml` (EXE do programa e Portátil antes do Inno Setup; depois o
