@@ -91,8 +91,8 @@ end;
 // com duas ou mais copias abertas (antes da v1.9.9 nao havia instancia unica), cada copia baixava e abria o
 // seu atualizador, que espera so o proprio PID. A copia que sobrava segurava o AppMutex; em /SILENT
 // /SUPPRESSMSGBOXES o Inno responde Cancelar ao "programa em execucao" e aborta. Como o InitializeSetup roda
-// ANTES da checagem do AppMutex, no OTA o Setup (1) deixa um so instalador do OTA seguir e (2) fecha as
-// copias que ainda estiverem abertas. Vale tambem para o atualizador das versoes antigas, que nao muda.
+// ANTES da checagem do AppMutex, no OTA o Setup (1) instala um de cada vez (o segundo espera o primeiro) e
+// (2) fecha as copias que ainda estiverem abertas. Vale tambem para o atualizador das versoes antigas, que nao muda.
 const
   AppMutexName = 'PT2VHF_Sat_Tool_Running';
   OtaSetupMutexName = 'PT2VHF_Sat_Tool_OTA_Setup';
@@ -103,10 +103,8 @@ var
 
 function CreateMutex(lpMutexAttributes: Cardinal; bInitialOwner: Cardinal; lpName: String): THandle;
   external 'CreateMutexW@kernel32.dll stdcall';
-function WaitForSingleObject(hHandle: THandle; dwMilliseconds: Cardinal): Cardinal;
-  external 'WaitForSingleObject@kernel32.dll stdcall';
-procedure ExitProcess(uExitCode: Cardinal);
-  external 'ExitProcess@kernel32.dll stdcall';
+function CloseHandle(hObject: THandle): Cardinal;
+  external 'CloseHandle@kernel32.dll stdcall';
 
 function WaitAppClosed(Seconds: Integer): Boolean;
 var
@@ -142,6 +140,8 @@ begin
 end;
 
 function InitializeSetup(): Boolean;
+var
+  I: Integer;
 begin
   Result := True;
   if not IsOta then
@@ -149,12 +149,19 @@ begin
   OtaSetupMutex := CreateMutex(0, 1, OtaSetupMutexName);
   if (OtaSetupMutex <> 0) and (DLLGetLastError = ERROR_ALREADY_EXISTS) then
   begin
-    // Outra copia antiga abriu o seu atualizador ao mesmo tempo: espera o primeiro Setup terminar e sai com
-    // sucesso, sem instalar de novo (instalar de novo fecharia o programa que o primeiro acabou de abrir).
+    // Outra copia antiga abriu o seu atualizador ao mesmo tempo: espera o primeiro Setup terminar (o mutex
+    // some quando o processo dele sai) e so entao segue. Instalar em paralelo misturaria os arquivos.
+    // (O CI mostrou que sair aqui com codigo 0 nao funciona: o Setup.exe devolvia 1. Por isso este segue e reinstala.)
     Log('OTA: outro instalador do OTA ja esta rodando; esperando ele terminar');
-    WaitForSingleObject(OtaSetupMutex, 1800000);
-    Log('OTA: o outro instalador terminou; nada mais a fazer');
-    ExitProcess(0);
+    CloseHandle(OtaSetupMutex);
+    I := 0;
+    while CheckForMutexes(OtaSetupMutexName) and (I < 1800) do
+    begin
+      Sleep(1000);
+      I := I + 1;
+    end;
+    Log('OTA: o outro instalador terminou; seguindo');
+    OtaSetupMutex := CreateMutex(0, 1, OtaSetupMutexName);
   end;
   if not WaitAppClosed(15) then
   begin

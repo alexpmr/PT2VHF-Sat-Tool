@@ -54,7 +54,7 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
   o programa pode ainda estar aberto)"**. Nas versões até a 1.9.8 dava para abrir várias cópias do programa; cada
   uma baixava a versão nova e abria o seu atualizador, e a cópia que sobrava aberta fazia o instalador desistir.
 - Agora, na atualização automática, o instalador fecha as cópias do Sat Tool que ainda estiverem abertas e, se dois
-  atualizadores começarem juntos, só um instala; o outro espera e termina sem erro. Funciona também para quem
+  atualizadores começarem juntos, eles instalam um de cada vez e os dois terminam sem erro. Funciona também para quem
   atualiza a partir das versões antigas, porque a correção está no instalador novo.
 
 ## Novidades v1.10.1 — satélite manual

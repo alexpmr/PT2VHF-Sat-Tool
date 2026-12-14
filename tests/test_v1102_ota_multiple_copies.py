@@ -20,12 +20,14 @@ def test_ota_setup_closes_leftover_copies_before_appmutex_check():
     assert "''PT2VHF-Sat-Tool*''" in close and "-notlike ''*Setup*''" in close
 
 
-def test_only_one_ota_setup_installs_at_a_time():
+def test_ota_setups_install_one_at_a_time():
     iss = _iss()
     assert "OtaSetupMutexName = 'PT2VHF_Sat_Tool_OTA_Setup'" in iss
     init = iss.split("function InitializeSetup(): Boolean;", 1)[1]
     assert "DLLGetLastError = ERROR_ALREADY_EXISTS" in init
-    assert "WaitForSingleObject(OtaSetupMutex" in init and "ExitProcess(0)" in init
+    # espera o primeiro sumir e segue; ExitProcess(0) virava código 1 no Setup.exe (CI de 14/12/2026)
+    assert "CloseHandle(OtaSetupMutex)" in init and "while CheckForMutexes(OtaSetupMutexName)" in init
+    assert "ExitProcess" not in iss
 
 
 def test_ci_reproduces_two_updaters_with_another_copy_open():
