@@ -1,5 +1,5 @@
 #define AppName "PT2VHF Sat Tool"
-#define AppVersion "1.10.1"
+#define AppVersion "1.10.2"
 ; v1.7.2: o executavel instalado leva a versao no nome (PT2VHF-Sat-Tool-v1.7.2.exe)
 #define AppExe "PT2VHF-Sat-Tool-v" + AppVersion + ".exe"
 #ifndef BuildFlavor
@@ -85,6 +85,66 @@ begin
   for I := 1 to ParamCount do
     if CompareText(ParamStr(I), '/OTA') = 0 then
       Result := True;
+end;
+
+// v1.10.2 (relato do operador, 14/12/2026: OTA 1.9.8 -> 1.9.9 com codigo 1, "Got EAbort exception"):
+// com duas ou mais copias abertas (antes da v1.9.9 nao havia instancia unica), cada copia abria o seu
+// atualizador, que espera so o proprio PID. A copia que sobrava segurava o AppMutex; em /SILENT
+// /SUPPRESSMSGBOXES o Inno responde Cancelar ao "programa em execucao" e aborta. Como o InitializeSetup roda
+// ANTES da checagem do AppMutex, no OTA o Setup fecha as copias que ainda estiverem abertas. Vale tambem para
+// o atualizador das versoes antigas, que nao muda.
+const
+  AppMutexName = 'PT2VHF_Sat_Tool_Running';
+
+function WaitAppClosed(Seconds: Integer): Boolean;
+var
+  I: Integer;
+begin
+  for I := 1 to Seconds * 2 do
+  begin
+    if not CheckForMutexes(AppMutexName) then
+    begin
+      Result := True;
+      Exit;
+    end;
+    Sleep(500);
+  end;
+  Result := not CheckForMutexes(AppMutexName);
+end;
+
+// Somente processos do Sat Tool (PT2VHF-Sat-Tool*.exe), nunca o proprio Setup nem outros programas PT2VHF.
+procedure CloseOtherCopies(Force: Boolean);
+var
+  Action: String;
+  Code: Integer;
+begin
+  if Force then
+    Action := 'Stop-Process -Id $_.Id -Force'
+  else
+    Action := '[void]$_.CloseMainWindow()';
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "Get-Process | Where-Object { ' +
+    '$_.ProcessName -like ''PT2VHF-Sat-Tool*'' -and $_.ProcessName -notlike ''*Setup*'' } | ' +
+    'ForEach-Object { ' + Action + ' }"',
+    '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  Result := True;
+  if not IsOta then
+    Exit;
+  if not WaitAppClosed(15) then
+  begin
+    Log('OTA: ainda ha copias do programa abertas; pedindo para fecharem');
+    CloseOtherCopies(False);
+    if not WaitAppClosed(20) then
+    begin
+      Log('OTA: encerrando as copias que nao fecharam');
+      CloseOtherCopies(True);
+      WaitAppClosed(10);
+    end;
+  end;
 end;
 
 // v1.10.0: grava a escolha de privacidade ao lado do EXE; o programa aplica uma vez por instalação (config.py).
