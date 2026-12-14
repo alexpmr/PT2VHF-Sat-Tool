@@ -103,8 +103,6 @@ var
 
 function CreateMutex(lpMutexAttributes: Cardinal; bInitialOwner: Cardinal; lpName: String): THandle;
   external 'CreateMutexW@kernel32.dll stdcall';
-function CloseHandle(hObject: THandle): Cardinal;
-  external 'CloseHandle@kernel32.dll stdcall';
 
 function WaitAppClosed(Seconds: Integer): Boolean;
 var
@@ -146,14 +144,13 @@ begin
   Result := True;
   if not IsOta then
     Exit;
-  OtaSetupMutex := CreateMutex(0, 1, OtaSetupMutexName);
-  if (OtaSetupMutex <> 0) and (DLLGetLastError = ERROR_ALREADY_EXISTS) then
+  // Outra copia antiga abriu o seu atualizador ao mesmo tempo: espera o primeiro Setup terminar (o mutex some
+  // quando o processo dele sai) e so entao segue e reinstala. Instalar em paralelo misturaria os arquivos.
+  // O CI mostrou que chamar ExitProcess/CloseHandle/WaitForSingleObject aqui derruba o Setup (codigo 1), por isso
+  // a espera e feita com CheckForMutexes antes de criar o mutex.
+  if CheckForMutexes(OtaSetupMutexName) then
   begin
-    // Outra copia antiga abriu o seu atualizador ao mesmo tempo: espera o primeiro Setup terminar (o mutex
-    // some quando o processo dele sai) e so entao segue. Instalar em paralelo misturaria os arquivos.
-    // (O CI mostrou que sair aqui com codigo 0 nao funciona: o Setup.exe devolvia 1. Por isso este segue e reinstala.)
     Log('OTA: outro instalador do OTA ja esta rodando; esperando ele terminar');
-    CloseHandle(OtaSetupMutex);
     I := 0;
     while CheckForMutexes(OtaSetupMutexName) and (I < 1800) do
     begin
@@ -161,8 +158,10 @@ begin
       I := I + 1;
     end;
     Log('OTA: o outro instalador terminou; seguindo');
-    OtaSetupMutex := CreateMutex(0, 1, OtaSetupMutexName);
   end;
+  OtaSetupMutex := CreateMutex(0, 1, OtaSetupMutexName);
+  if (OtaSetupMutex <> 0) and (DLLGetLastError = ERROR_ALREADY_EXISTS) then
+    Log('OTA: outro instalador do OTA comecou no mesmo instante');
   if not WaitAppClosed(15) then
   begin
     Log('OTA: ainda ha copias do programa abertas; pedindo para fecharem');

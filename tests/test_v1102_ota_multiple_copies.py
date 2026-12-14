@@ -26,8 +26,11 @@ def test_ota_setups_install_one_at_a_time():
     init = iss.split("function InitializeSetup(): Boolean;", 1)[1]
     assert "DLLGetLastError = ERROR_ALREADY_EXISTS" in init
     # espera o primeiro sumir e segue; ExitProcess(0) virava código 1 no Setup.exe (CI de 14/12/2026)
-    assert "CloseHandle(OtaSetupMutex)" in init and "while CheckForMutexes(OtaSetupMutexName)" in init
-    assert "ExitProcess" not in iss
+    assert "while CheckForMutexes(OtaSetupMutexName)" in init
+    assert init.index("while CheckForMutexes(OtaSetupMutexName)") < init.index("CreateMutex(")
+    # chamadas a ExitProcess/CloseHandle/WaitForSingleObject derrubavam o Setup no CI (código 1)
+    for fn in ("ExitProcess@", "CloseHandle@", "WaitForSingleObject@"):
+        assert fn not in iss
 
 
 def test_ci_reproduces_two_updaters_with_another_copy_open():
