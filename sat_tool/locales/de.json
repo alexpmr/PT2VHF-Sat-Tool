@@ -553,5 +553,11 @@
 "einmaliger oder wiederkehrender Beitrag",
 "In Betrieb (30 T)",
 "Nur Satelliten mit einer Heard- oder Crew-Active-Meldung an AMSAT in den letzten 30 Tagen anzeigen. Satelliten außerhalb des AMSAT-Katalogs (z. B. AO-27, IO-117) haben keine Bestätigung und fallen aus dem Filter.",
-"Satelliten in Betrieb (30 Tage): Meldungen der Funkamateure an AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satelliten in Betrieb (30 Tage): Meldungen der Funkamateure an AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Betriebsarten: alle",
+"Satelliten nach Betriebsart wählen: FM (Sprachrelais), SSB (Lineartransponder), CW, Daten (AFSK/BPSK/FSK/GMSK), SSTV und APRS, nach den auf SatNOGS veröffentlichten Kanälen und denen des manuellen Satelliten. Keine Betriebsart markiert: alle werden angezeigt.",
+"Alle Betriebsarten",
+"Satelliten dieser Betriebsarten markieren",
+"Markiert alle mit dem aktuellen Filter angezeigten Satelliten für die Verfolgung",
+"Daten"
 ]

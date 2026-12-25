@@ -866,5 +866,7 @@
 "● in use {} d ago",
 "Last Heard/Crew Active report to AMSAT: {}",
 "AMSAT: no usage data yet; the In use (30 d) filter hides nothing until the first download.",
-"AMSAT: {} satellites confirmed in use in the last 30 days"
+"AMSAT: {} satellites confirmed in use in the last 30 days",
+"Modes: {}",
+"Choose at least one mode to mark the satellites"
 ]

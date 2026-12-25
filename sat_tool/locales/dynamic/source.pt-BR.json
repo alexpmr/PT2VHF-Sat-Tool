@@ -866,5 +866,7 @@
 "● em uso há {} d",
 "Último relato Heard/Crew Active à AMSAT: {}",
 "AMSAT: sem dados de uso ainda; o filtro Em uso (30 d) não esconde nada até a primeira leitura.",
-"AMSAT: {} satélites confirmados em uso nos últimos 30 dias"
+"AMSAT: {} satélites confirmados em uso nos últimos 30 dias",
+"Modos: {}",
+"Escolha ao menos um modo para marcar os satélites"
 ]

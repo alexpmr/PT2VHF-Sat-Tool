@@ -553,5 +553,11 @@
 "eenmalige of terugkerende bijdrage",
 "In gebruik (30 d)",
 "Alleen satellieten tonen met een Heard- of Crew Active-melding aan AMSAT in de laatste 30 dagen. Satellieten buiten de AMSAT-catalogus (bv. AO-27, IO-117) hebben geen bevestiging en vallen buiten het filter.",
-"Satellieten in gebruik (30 dagen): meldingen van operators aan AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satellieten in gebruik (30 dagen): meldingen van operators aan AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Modes: alle",
+"Satellieten kiezen op type verbinding: FM (spraakrepeater), SSB (lineaire transponder), CW, data (AFSK/BPSK/FSK/GMSK), SSTV en APRS, op basis van de kanalen op SatNOGS en die van de handmatige satelliet. Geen mode aangevinkt: alles wordt getoond.",
+"Alle modes",
+"Satellieten van deze modes aanvinken",
+"Vinkt alle satellieten die het huidige filter toont aan om te volgen",
+"Data"
 ]

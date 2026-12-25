@@ -866,5 +866,7 @@
 "● vor {} T in Betrieb",
 "Letzte Heard/Crew-Active-Meldung an AMSAT: {}",
 "AMSAT: noch keine Nutzungsdaten; der Filter In Betrieb (30 T) blendet bis zum ersten Abruf nichts aus.",
-"AMSAT: {} Satelliten in den letzten 30 Tagen als in Betrieb bestätigt"
+"AMSAT: {} Satelliten in den letzten 30 Tagen als in Betrieb bestätigt",
+"Betriebsarten: {}",
+"Wählen Sie mindestens eine Betriebsart, um Satelliten zu markieren"
 ]

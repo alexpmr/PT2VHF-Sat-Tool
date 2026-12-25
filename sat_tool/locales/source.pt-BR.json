@@ -553,5 +553,11 @@
 "contribuição avulsa ou recorrente",
 "Em uso (30 d)",
 "Mostrar só satélites com relato Heard ou Crew Active à AMSAT nos últimos 30 dias. Satélite fora do catálogo da AMSAT (ex.: AO-27, IO-117) não tem confirmação e fica de fora do filtro.",
-"Satélites em uso (30 dias): relatos dos operadores à AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satélites em uso (30 dias): relatos dos operadores à AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Modos: todos",
+"Escolher satélites pelo tipo de operação: FM (repetidor de voz), SSB (transponder linear), CW, dados (AFSK/BPSK/FSK/GMSK), SSTV e APRS, pelos canais publicados no SatNOGS e pelos do satélite manual. Nenhum modo marcado: mostra todos.",
+"Todos os modos",
+"Marcar os satélites destes modos",
+"Marca para rastreio todos os satélites que aparecem com o filtro atual",
+"Dados"
 ]

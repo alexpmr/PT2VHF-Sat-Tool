@@ -46,7 +46,7 @@ from .transponder import prioritized_transponders,cat_pair_diagnostic
 from .i18n import LANGUAGES,translated,resolve_language,flag_icon
 from .satellite_info import orbital_characteristics, operational_characteristics, characteristics_text
 from .updater import check_for_update, download_update, install_flavor, launch_staged_update
-from .profile import choose_satellites, capability, render_service, CANDIDATES
+from .profile import choose_satellites, capability, render_service, CANDIDATES, OPERATION_MODES, OPERATION_LABELS, satellite_operation_modes
 from .selection import change_selection, transmitter_batch_ids
 from .alerts import eta_seconds, format_duration, selected_aos_alarm
 from .web_ui import LocalStatusServer
@@ -62,6 +62,10 @@ WELCOME_SECONDS = 10   # v1.7.2: tempo do banner de abertura na tela
 
 TOP_BUTTON_WIDTH = 72   # v1.8.0: CAT, SDR e ROTOR com a mesma largura e altura
 # v1.10.3: filtro "Em uso (30 d)" (AMSAT)
+MODE_FILTER_TIP = ("Escolher satélites pelo tipo de operação: FM (repetidor de voz), SSB (transponder linear), CW, "
+                   "dados (AFSK/BPSK/FSK/GMSK), SSTV e APRS, pelos canais publicados no SatNOGS e pelos do satélite manual. "
+                   "Nenhum modo marcado: mostra todos.")
+
 IN_USE_TIP = ("Mostrar só satélites com relato Heard ou Crew Active à AMSAT nos últimos 30 dias. "
               "Satélite fora do catálogo da AMSAT (ex.: AO-27, IO-117) não tem confirmação e fica de fora do filtro.")
 
@@ -562,7 +566,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.sat_in_use.setChecked(bool(self.config.values.get("sat_in_use_filter",False)))
         self.sat_in_use.toggled.connect(self.change_in_use_filter)
         search_row=QHBoxLayout();search_row.setContentsMargins(0,0,0,0)
-        search_row.addWidget(self.search,1);search_row.addWidget(self.sat_in_use)
+        # v1.10.4: escolher satélite pelo tipo de operação (FM, SSB, CW, dados, SSTV, APRS)
+        self.sat_mode_button,self.sat_mode_actions=self.build_mode_filter("sat_mode_filter",False)
+        search_row.addWidget(self.search,1);search_row.addWidget(self.sat_mode_button);search_row.addWidget(self.sat_in_use)
         pv.addLayout(search_row)
         self.sat_list=QTableWidget(0,2)
         self.sat_list.setHorizontalHeaderLabels(["SATÉLITE / NORAD","MODOS"])
@@ -956,6 +962,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
         clear_all.triggered.connect(lambda:self.set_catalog_categories(False))
         self.catalog_category.setMenu(self.catalog_category_menu)
         catalog_filters.addWidget(self.catalog_category)
+        self.catalog_mode_button,self.catalog_mode_actions=self.build_mode_filter("catalog_mode_filter",True)
+        catalog_filters.addWidget(self.catalog_mode_button)
         self.catalog_in_use=QCheckBox("Em uso (30 d)")
         self.catalog_in_use.setToolTip(IN_USE_TIP)
         self.catalog_in_use.setChecked(bool(self.config.values.get("catalog_in_use_filter",False)))
@@ -2390,6 +2398,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.background("omm",lambda:refresh_orbits(self.config.dir,groups=groups,progress=notify))
 
     def populate_catalog(self, objects):
+        self._operation_modes_cache={}
         old=self.sat_combo.currentData() or self.config.values.get('selected_norad')
         # v1.10.1: satélites cadastrados à mão (lançamento recente) entram no catálogo
         objects=manual_sats.merge_into(list(objects or []),manual_sats.load(self.config.dir))
@@ -2518,6 +2527,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         categories={name for name,action in self.catalog_category_actions.items()
                     if action.isChecked()} if hasattr(self,"catalog_category_actions") else set(DEFAULT_GROUPS)
         only_in_use=self.in_use_filter_active("catalog_in_use")
+        catalog_modes=self.mode_filter("catalog_mode_actions")
         ids=[]
         for ident,obj in self.omm.items():
             # v1.9.7: marcados e satélites padrão buscados pelo NORAD ("defaults", ex.: IO-86 fora dos grupos)
@@ -2529,6 +2539,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
             if query and query not in satellite_search_text(ident,obj):
                 continue
             if only_in_use and not self.satellite_in_use(ident):
+                continue
+            if catalog_modes and not catalog_modes.intersection(self.satellite_modes(ident)):
                 continue
             ids.append(ident)
         ids.sort(key=lambda ident:str(self.omm[ident].get("OBJECT_NAME",ident)).casefold())
@@ -2632,10 +2644,13 @@ class MainWindow(RotorUiMixin, QMainWindow):
         search=text.casefold().strip()
         enabled=set(self.enabled_satellite_ids())
         only_in_use=self.in_use_filter_active("sat_in_use")
+        sat_modes=self.mode_filter("sat_mode_actions")
         for ident,o in sorted(self.omm.items(),key=lambda item:item[1].get('OBJECT_NAME','')):
             if ident not in enabled:continue
             # v1.10.3: o satélite em operação continua na lista mesmo sem confirmação de uso
             if only_in_use and ident!=str(selected) and not self.satellite_in_use(ident):continue
+            # v1.10.4: o satélite em operação também não some pelo filtro de modo
+            if sat_modes and ident!=str(selected) and not sat_modes.intersection(self.satellite_modes(ident)):continue
             name=o.get('OBJECT_NAME',ident)
             if normalized_satellite_search(search) in satellite_search_text(ident,o):
                 self.sat_combo.addItem(f"{name}  ·  {ident}"+("  ·  ●" if self.satellite_in_use(ident) else ""),ident)
@@ -4316,6 +4331,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
 
     def background_result(self,key,data):
         self.pending_jobs.discard(key)
+        if str(key).startswith("tx"):
+            self._operation_modes_cache={}   # v1.10.4: frequências novas mudam os modos do satélite
         if self.rotor_result(key,data):
             return
         if key=="amsat-activity":
@@ -4823,6 +4840,99 @@ class MainWindow(RotorUiMixin, QMainWindow):
                                     c.get("radio_bands",[]),c.get("satellite_selection"))
         # Seleção automática sempre inclui os satélites padrão presentes no catálogo.
         return list(dict.fromkeys([n for n in DEFAULT_SATELLITES if n in self.omm]+suggested))
+
+    # v1.10.4: escolher satélites pelo tipo de operação (FM, SSB, CW, dados, SSTV, APRS)
+    def build_mode_filter(self,config_key,catalog):
+        button=QPushButton("Modos: todos")
+        button.setToolTip(MODE_FILTER_TIP)
+        menu=QMenu(button)
+        actions={}
+        initial={str(m).upper() for m in (self.config.values.get(config_key) or [])}
+        for mode in OPERATION_MODES:
+            action=menu.addAction(OPERATION_LABELS[mode])
+            action.setCheckable(True)
+            action.setChecked(mode in initial)
+            action.toggled.connect(self.change_mode_filter)
+            actions[mode]=action
+        menu.addSeparator()
+        every=menu.addAction("Todos os modos")
+        every.triggered.connect(lambda checked=False,a=actions:self.clear_mode_filter(a))
+        if catalog:
+            mark=menu.addAction("Marcar os satélites destes modos")
+            mark.setToolTip("Marca para rastreio todos os satélites que aparecem com o filtro atual")
+            mark.triggered.connect(self.mark_mode_satellites)
+        button.setMenu(menu)
+        button.setText(self.mode_button_text(actions))
+        return button,actions
+
+    def mode_filter(self,name):
+        actions=getattr(self,name,None) or {}
+        return {mode for mode,action in actions.items() if action.isChecked()}
+
+    def mode_button_text(self,actions):
+        chosen=[OPERATION_LABELS[m] for m,a in actions.items() if a.isChecked()]
+        if not chosen:return "Modos: todos"
+        return "Modos: "+" · ".join(chosen)
+
+    def satellite_modes(self,ident):
+        cache=getattr(self,"_operation_modes_cache",None)
+        if cache is None:
+            cache=self._operation_modes_cache={}
+        ident=str(ident)
+        if None not in cache:
+            # só quem tem tx_<norad>.json ou cadastro manual pode ter canal: evita abrir milhares de arquivos
+            try:
+                names={p.name for p in Path(self.config.dir).glob("tx_*.json")}
+            except OSError:
+                names=set()
+            cache[None]=names|{f"tx_{r['norad']}.json" for r in manual_sats.load(self.config.dir)}
+        if ident not in cache:
+            if f"tx_{ident}.json" not in cache[None]:
+                cache[ident]=set()
+                return cache[ident]
+            try:
+                rows=load_transmitters(self.config.dir,int(ident))
+            except Exception:
+                rows=[]
+            cache[ident]=satellite_operation_modes(rows)
+        return cache[ident]
+
+    def change_mode_filter(self,*args):
+        for key,name,button in (("sat_mode_filter","sat_mode_actions","sat_mode_button"),
+                                ("catalog_mode_filter","catalog_mode_actions","catalog_mode_button")):
+            actions=getattr(self,name,None)
+            if actions is None:continue
+            self.config.values[key]=[m for m in OPERATION_MODES if actions[m].isChecked()]
+            getattr(self,button).setText(self.mode_button_text(actions))
+        self.config.save()
+        if hasattr(self,"sat_list"):self.filter_sats(self.search.text())
+        if hasattr(self,"catalog_table"):self.refresh_satellite_table()
+
+    def clear_mode_filter(self,actions):
+        for action in actions.values():
+            action.blockSignals(True)
+            action.setChecked(False)
+            action.blockSignals(False)
+        self.change_mode_filter()
+
+    def mark_mode_satellites(self):
+        """Marca para rastreio, de uma vez, todos os satélites que o filtro de modo mostra."""
+        if not self.mode_filter("catalog_mode_actions"):
+            self.catalog_progress.setText("Escolha ao menos um modo para marcar os satélites")
+            return
+        updated,affected=change_selection(self.omm,self.catalog_filtered_ids(),
+            self.enabled_satellite_ids(),True,True)
+        if not affected:
+            self.catalog_progress.setText("Nenhum satélite corresponde à pesquisa")
+            return
+        self.config.values["satellite_selection"]=updated
+        self.config.save()
+        self.refresh_satellite_table()
+        self.refresh_tracked_table()
+        self.filter_sats(self.search.text())
+        self.refresh_passes()
+        self.catalog_progress.setText(f"Seleção salva: {len(updated)} de {len(self.omm)} satélites · ação em {len(affected)} registros")
+        self.log(f"Seleção por modo: marcados {len(affected)} satélites (sem CAT)")
 
     def suggested_mode_text(self,ident):
         c=self.config.values

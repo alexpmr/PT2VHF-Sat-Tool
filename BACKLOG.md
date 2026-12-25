@@ -1,3 +1,17 @@
+## v1.10.4 (25/12/2026) — escolher satélites pelo tipo de operação
+
+Pedido do operador em 25/12/2026: "implemente o backlog e publique".
+
+- **Feito:** botão **Modos** (múltipla seleção: FM, SSB, CW, Dados, SSTV, APRS) ao lado da busca da Operação
+  (`sat_mode_filter`) e das categorias da aba Satélites (`catalog_mode_filter`). Classificação em
+  `profile.operation_modes`/`satellite_operation_modes`, sobre os transmissores ativos do SatNOGS e do satélite manual
+  (reaproveita a mesma leitura de `row_modes`; AFSK/BPSK/GMSK viram Dados, não FM). "Marcar os satélites destes modos"
+  marca de uma vez o que o filtro mostra. Cache dos modos por satélite, renovado quando chegam frequências novas.
+  Teste tests/test_v1104_operation_modes.py.
+- Conferido no código (itens antigos do P1 com caixa aberta): o aviso de AOS já usa antecedência configurável com
+  padrão de 10 s (`aos_alarm_lead_seconds`, popup de contagem da v1.7.2) e as passagens já têm a coluna Duração.
+- [ ] Ver no Windows real o filtro com o cache de frequências já baixado.
+
 ## v1.10.3 (25/12/2026) — satélites em uso nos últimos 30 dias e data da versão
 
 > Pedidos do operador (25/12/2026): "em todas as versões, adicione a data da versão entre parênteses, fonte menor, do
@@ -244,6 +258,16 @@
   com equipamento real (ERC-M sem cabo, ICOM/Kenwood, WiSpDDE, 2 monitores).
 
 ## Pendentes
+
+- **Escolher satélites pelo tipo de operação (FM, SSB, CW etc.)** (registrado em 13/12/2026, pedido do operador:
+  "escolher satélite com base no seu tipo de operação, como FM, SSB, CW, etc..."; só registrar, implementar na próxima
+  versão pedida)
+  - [x] Filtro por modo na aba Satélites (e na escolha da tela principal): FM, SSB (USB/LSB, transponder linear), CW,
+    dados (AFSK/BPSK/FSK/GMSK), SSTV, APRS, com múltipla seleção, usando os transmissores do SatNOGS e os do satélite manual.
+  - [x] "Marcar todos deste modo" para montar a lista de rastreio de uma vez; respeitar a escolha salva.
+  - [x] Hoje já existe a sugestão automática por `radio_modes`/`radio_bands` (Configurações → Rádio) via
+    `choose_satellites`/`capability`; reaproveitar essa classificação em vez de criar outra.
+  - **Feito (1.10.4)**, ver a seção v1.10.4 no topo.
 
 - **Entrada manual de satélite (nome, TLE, tudo manual)** (registrado em 12/12/2026, pedido do operador: "Faz uma
   entrada manual de satélite, entra com o nome, TLE Tudo manual pra um satélite. Isso é útil quando o satélite é muito

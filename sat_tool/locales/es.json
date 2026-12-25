@@ -553,5 +553,11 @@
 "contribución única o recurrente",
 "En uso (30 d)",
 "Mostrar solo satélites con un reporte Heard o Crew Active a AMSAT en los últimos 30 días. Los satélites fuera del catálogo de AMSAT (p. ej., AO-27, IO-117) no tienen confirmación y quedan fuera del filtro.",
-"Satélites en uso (30 días): reportes de los operadores a AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satélites en uso (30 días): reportes de los operadores a AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Modos: todos",
+"Elegir satélites por tipo de operación: FM (repetidor de voz), SSB (transpondedor lineal), CW, datos (AFSK/BPSK/FSK/GMSK), SSTV y APRS, según los canales publicados en SatNOGS y los del satélite manual. Ningún modo marcado: muestra todos.",
+"Todos los modos",
+"Marcar los satélites de estos modos",
+"Marca para seguimiento todos los satélites que aparecen con el filtro actual",
+"Datos"
 ]

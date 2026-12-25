@@ -553,5 +553,11 @@
 "wkład jednorazowy lub cykliczny",
 "W użyciu (30 d)",
 "Pokaż tylko satelity z raportem Heard lub Crew Active do AMSAT w ostatnich 30 dniach. Satelity spoza katalogu AMSAT (np. AO-27, IO-117) nie mają potwierdzenia i nie trafiają do filtra.",
-"Satelity w użyciu (30 dni): raporty operatorów do AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satelity w użyciu (30 dni): raporty operatorów do AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Emisje: wszystkie",
+"Wybór satelitów według rodzaju pracy: FM (przemiennik głosowy), SSB (transponder liniowy), CW, dane (AFSK/BPSK/FSK/GMSK), SSTV i APRS, na podstawie kanałów opublikowanych w SatNOGS i kanałów satelity ręcznego. Brak zaznaczonej emisji: pokazuje wszystkie.",
+"Wszystkie emisje",
+"Zaznacz satelity tych emisji",
+"Zaznacza do śledzenia wszystkie satelity widoczne przy obecnym filtrze",
+"Dane"
 ]

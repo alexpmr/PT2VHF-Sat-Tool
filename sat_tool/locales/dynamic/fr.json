@@ -866,5 +866,7 @@
 "● en service il y a {} j",
 "Dernier rapport Heard/Crew Active à l'AMSAT : {}",
 "AMSAT : pas encore de données d'utilisation ; le filtre En service (30 j) ne masque rien avant la première lecture.",
-"AMSAT : {} satellites confirmés en service au cours des 30 derniers jours"
+"AMSAT : {} satellites confirmés en service au cours des 30 derniers jours",
+"Modes : {}",
+"Choisissez au moins un mode pour cocher les satellites"
 ]

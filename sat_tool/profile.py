@@ -106,3 +106,47 @@ def choose_satellites(orbit_objects: dict, rows_by_norad: dict, modes: list, ban
 
 def render_service(modes: list) -> str:
     return "/".join(normalize_modes(modes)) or "modo desconhecido"
+
+
+# v1.10.4: tipo de operação para escolher satélites (FM, SSB, CW, dados, SSTV, APRS).
+OPERATION_MODES = ("FM", "SSB", "CW", "DATA", "SSTV", "APRS")
+OPERATION_LABELS = {"FM": "FM", "SSB": "SSB", "CW": "CW", "DATA": "Dados", "SSTV": "SSTV", "APRS": "APRS"}
+_DATA_WORDS = ("AFSK", "BPSK", "QPSK", "GMSK", "GFSK", "FSK", "MSK", "LORA", "AX.25", "AX25", "DUV", "FFSK",
+               "PSK", "OFDM", "DIGI", "PACKET", "TELEMETRY", "TLM", "4FSK", "CSS")
+
+
+def operation_modes(row: dict) -> set:
+    """Tipos de operação de um transmissor do SatNOGS (ou do satélite manual).
+
+    Reaproveita `row_modes` (FM/SSB/CW) e separa o que é dado, SSTV e APRS: um beacon AFSK não é repetidor FM.
+    """
+    mode = str(row.get("mode") or "").upper()
+    text = " ".join((mode, str(row.get("description") or "").upper(), str(row.get("type") or "").upper()))
+    found = set()
+    if "SSTV" in text:
+        found.add("SSTV")
+    if "APRS" in text or "DIGIPEAT" in text:
+        found.add("APRS")
+    fm_like = mode in ("FM", "FMN", "NFM", "WFM")
+    if ("SSB" in text or "USB" in mode or "LSB" in mode or "LINEAR" in text
+            or ("TRANSPONDER" in text and not mode)):
+        found.add("SSB")
+    if "CW" in text or "MORSE" in text:
+        found.add("CW")
+    if any(word in mode for word in _DATA_WORDS) or (not found and any(word in text for word in _DATA_WORDS)):
+        found.add("DATA")
+    # FM é voz (repetidor/transceptor): modo FM/FMN que não seja só SSTV, APRS ou dados
+    if fm_like and not ({"SSTV", "APRS", "DATA"} & found
+                                                    and "VOICE" not in text and "REPEATER" not in text):
+        found.add("FM")
+    return found
+
+
+def satellite_operation_modes(rows: list) -> set:
+    """Tipos de operação dos canais ativos publicados (inativos e mortos ficam de fora)."""
+    found = set()
+    for row in rows or []:
+        if row.get("alive") is False or str(row.get("status", "")).lower() not in ("", "active"):
+            continue
+        found |= operation_modes(row)
+    return found
