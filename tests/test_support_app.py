@@ -68,57 +68,55 @@ def run_qt(source, timeout=120, lang="pt_BR.UTF-8"):
     return result.stdout
 
 
-def test_dialog_with_signed_configuration_generates_pix_and_opens_only_validated_links():
-    out = run_qt(r'''
+def test_dialog_shows_pix_image_on_top_and_links_below_like_the_aprs_client():
+    out = run_qt(r"""
         from sat_tool.qt_compat import QApplication
-        from sat_tool.support_dialog import SupportDialog, WARNING
+        from sat_tool.support_dialog import SupportDialog, WARNING, PIX_WIDTH
         app = QApplication([])
         opened = []
-        class Clip:
-            text = ""
-            def setText(self, value): Clip.text = value
         with tempfile.TemporaryDirectory() as d:
             service, calls = signed_service(Path(d) / "support")
-            dialog = SupportDialog(service, open_url=lambda url: opened.append(url) or True, clipboard=Clip())
+            dialog = SupportDialog(service, open_url=lambda url: opened.append(url) or True)
             dialog.show(); app.processEvents()
             assert calls == [trust.CONFIG_URL, trust.SIGNATURE_URL], calls
             assert dialog.state_label.isHidden()
-            assert dialog.pix_group.isEnabled() and dialog.pix_group.isVisible()
-            assert dialog.beneficiary.text() == "TESTE NAO USAR · BRASILIA" and dialog.beneficiary.isReadOnly()
-            assert [b.text() for b in dialog.amount_buttons] == ["R$ 10,00", "R$ 25,00", "R$ 50,00", "R$ 100,00"]
+            assert dialog.pix_group.isVisible()
+            pixmap = dialog.pix_image.pixmap()
+            assert pixmap is not None and not pixmap.isNull() and dialog.pix_image.width() == PIX_WIDTH
+            assert dialog.beneficiary.text() == "TESTE NAO USAR — BRASILIA"
+            assert dialog.beneficiary.textFormat() == Qt.PlainText
             assert dialog.warning_label.text() == WARNING and dialog.warning_label.isVisible()
-            assert not dialog.copy_button.isEnabled()
-            dialog.amount_buttons[1].click(); app.processEvents()
-            payload = dialog._payload
-            assert "540525.00" in payload and payload.startswith("000201") and dialog.payload_view.toPlainText() == payload
-            assert dialog.qr_label.pixmap() is not None and not dialog.qr_label.pixmap().isNull()
-            # copiar usa o código em memória, não o texto do campo da tela
-            dialog.payload_view.setPlainText("adulterado na tela")
-            dialog.copy_button.click()
-            assert Clip.text == payload, Clip.text
-            dialog.custom_amount.setText("33,33"); dialog.custom_button.click()
-            assert "540533.33" in dialog._payload
-            for bad in ("0,99", "10000,01", "abc", "1e3"):
-                dialog.custom_amount.setText(bad); dialog.custom_button.click()
-                assert dialog._payload == "" and not dialog.copy_button.isEnabled() and dialog.pix_error.text(), bad
-            dialog.free_button.click()
-            assert "5303986" in dialog._payload and "54" + "05" not in dialog._payload.split("5303986")[1][:4]
-            png = Path(d) / "qr.png"
-            assert dialog.save_qr(str(png)) and png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-            dialog.link_buttons["github_sponsors"].click()
+            # QR Code em cima, Buy Me a Coffee embaixo (primeiro bloco), GitHub Sponsors ao lado
+            assert dialog.pix_group.geometry().bottom() < dialog.links_group.geometry().top()
+            assert list(dialog.link_buttons) == ["buy_me_a_coffee", "github_sponsors"]
+            assert [dialog.link_hosts[m].text() for m in dialog.link_buttons] == ["buymeacoffee.com", "github.com"]
+            assert all(b.isVisible() for b in dialog.link_buttons.values())
             dialog.link_buttons["buy_me_a_coffee"].click()
-            assert opened == ["https://github.com/sponsors/alexpmr", "https://buymeacoffee.com/pt2vhf"], opened
-            hosts = [dialog.links_group.layout().itemAtPosition(r, 1).widget().text() for r in range(3)]
-            assert hosts == ["github.com", "buymeacoffee.com", "www.pt2vhf.com"], hosts
+            dialog.link_buttons["github_sponsors"].click()
+            dialog.site_button.click()
+            assert opened == ["https://buymeacoffee.com/pt2vhf", "https://github.com/sponsors/alexpmr",
+                              "https://www.pt2vhf.com"], opened
+            # sem geração de valores nem código de pagamento no programa
+            assert not hasattr(dialog, "generate") and not hasattr(dialog, "copy_payload")
+            # Pix desligado na configuração assinada: a imagem some
+            off, _ = signed_service(Path(d) / "off", enabled=False)
+            hidden = SupportDialog(off); hidden.show(); app.processEvents()
+            assert not hidden.pix_group.isVisible() and hidden.link_buttons["buy_me_a_coffee"].isVisible()
             dialog.close(); app.processEvents()
-            assert dialog._payload == "" and dialog.payload_view.toPlainText() == ""
         print("OK")
-    ''')
+    """.replace("Qt.PlainText", "__import__('sat_tool.qt_compat').qt_compat.Qt.PlainText"))
     assert "OK" in out
 
 
+def test_embedded_pix_image_is_the_aprs_client_qr_code():
+    import hashlib
+    from sat_tool.support_pix_image import PIX_PNG
+    assert PIX_PNG[:8] == b"\x89PNG\r\n\x1a\n" and len(PIX_PNG) == 159513
+    assert hashlib.sha256(PIX_PNG).hexdigest() == "45ece6affc7ea43b41d1b74a777fd772efbddcec797aa3de2a54bd9a44200ea0"
+
+
 def test_dialog_failures_show_unavailable_and_never_raise():
-    out = run_qt(r'''
+    out = run_qt(r"""
         from sat_tool.qt_compat import QApplication
         from sat_tool.support_dialog import SupportDialog, UNAVAILABLE
         app = QApplication([])
@@ -128,26 +126,20 @@ def test_dialog_failures_show_unavailable_and_never_raise():
             dialog = SupportDialog(service, open_url=lambda url: (_ for _ in ()).throw(AssertionError(url)))
             dialog.show(); app.processEvents()
             assert dialog.state_label.text() == UNAVAILABLE and dialog.state_label.isVisible()
-            assert not dialog.pix_group.isVisible()
+            assert not dialog.pix_group.isVisible() and not dialog.links_group.isVisible()
             assert not any(b.isVisible() for b in dialog.link_buttons.values())
-            assert dialog.warning_label.isVisible()
-            assert dialog.open_method("github_sponsors") is False and dialog.generate("10") is False
+            assert dialog.open_method("github_sponsors") is False
             # módulo indisponível (ex.: biblioteca de criptografia ausente)
             none = SupportDialog(None); none.show(); app.processEvents()
-            assert none.state_label.text() == UNAVAILABLE and none.generate("10") is False
+            assert none.state_label.text() == UNAVAILABLE and not none.pix_group.isVisible()
             # serviço que explode: a tela continua de pé
             class Broken:
                 def status(self): raise RuntimeError("boom")
-                def pix(self, amount): raise RuntimeError("boom")
                 def url(self, method): raise RuntimeError("boom")
             broken = SupportDialog(Broken()); broken.show(); app.processEvents()
-            assert broken.state_label.text() == UNAVAILABLE
-            assert broken.generate("10") is False and broken.open_method("github_sponsors") is False
-            # beneficiário com texto que pareceria HTML aparece como texto puro (campo só de leitura)
-            from sat_tool.support_dialog import QLineEdit
-            assert type(dialog.beneficiary) is QLineEdit
+            assert broken.state_label.text() == UNAVAILABLE and broken.open_method("github_sponsors") is False
         print("OK")
-    ''')
+    """)
     assert "OK" in out
 
 
@@ -190,7 +182,8 @@ def test_main_window_button_about_tab_and_no_automatic_fetch():
             w.set_language("en"); app.processEvents()
             assert w.support_button.text()=="♥ Support the project", w.support_button.text()
             assert dialog.warning_label.text().startswith("Before confirming the Pix"), dialog.warning_label.text()
-            assert dialog.beneficiary.text()=="TESTE NAO USAR · BRASILIA"          # dado recebido não é traduzido
+            assert dialog.beneficiary.text()=="TESTE NAO USAR — BRASILIA"          # dado recebido não é traduzido
+            assert dialog.links_group.findChildren(gui.QLabel)[0].text()=="Other ways to contribute"
             w.set_language("pt-BR"); app.processEvents()
             # falha do módulo nunca derruba o programa
             support_dialog.create_service = lambda directory: (_ for _ in ()).throw(RuntimeError("boom"))
@@ -225,23 +218,14 @@ def test_dialog_texts_and_no_sensitive_prompts():
     for forbidden in ("EchoMode", "Password", "senha:", "cartão:", "QWebEngine", "setHtml", "RichText",
                       "openUrl(QUrl(self.", "toPlainText()"):
         assert forbidden not in DIALOG, forbidden
-    # copiar usa o código em memória
-    copy = DIALOG[DIALOG.index("def copy_payload"):DIALOG.index("def save_qr")]
-    assert "clipboard.setText(self._payload)" in copy and "payload_view" not in copy
 
 
 def test_translations_cover_every_language():
-    texts = ["♥ Apoie o projeto", "Apoie o projeto", WARNING, UNAVAILABLE, "Carregando os meios de contribuição…",
-             "Obrigado pelo apoio! 73 de PT2VHF", "Beneficiário (nome · cidade):", "Escolha um valor:",
-             "Outro valor (R$ 1,00 a R$ 10.000,00):", "Gerar Pix", "Valor livre", "Pix Copia e Cola:",
-             "Copiar código Pix", "Salvar QR Code (PNG)", "Outros meios", "Site oficial", "Fechar",
-             "Valor inválido.", "Valor fora da faixa permitida.",
-             "Código copiado. Cole no aplicativo do seu banco e confira o beneficiário.",
-             "Valor livre: informe o valor no aplicativo do banco.", "Valor: R$ {}",
-             "Gera um código sem valor: você informa o valor no aplicativo do banco.",
-             "Abre no navegador padrão do sistema", "ex.: 25,00"]
+    texts = ["♥ Apoie o projeto", "Apoie o projeto", WARNING, UNAVAILABLE, "Verificando os meios de contribuição...",
+             "Obrigado pelo apoio! 73 de PT2VHF", "Beneficiário esperado:", "Outras formas de contribuir", "Fechar",
+             "contribuição internacional", "contribuição avulsa ou recorrente", "Abre no navegador padrão do sistema"]
     from sat_tool import support_dialog
-    texts += [support_dialog.INTRO, support_dialog.NOTICE, support_dialog.BUTTON_TIP]
+    texts += [support_dialog.INTRO_HEAD, support_dialog.INTRO_BODY, support_dialog.LINKS_NOTE, support_dialog.BUTTON_TIP]
     for code in LANGUAGES:
         if code == "pt-BR":
             continue

@@ -22,6 +22,16 @@ function Write-Step([string]$text) {
     try { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $text" | Out-File -FilePath $helperLog -Append -Encoding UTF8 } catch { }
 }
 Write-Step "inicio: modo=$Mode versao=$Version pid=$WaitPid destino=$Destination exe=$Executable pacote=$Package"
+# v1.10.2 (relato de 14/12/2026): duas copias abertas abriam dois atualizadores ao mesmo tempo. O segundo Setup
+# nem iniciava (o /LOG e o mesmo arquivo, aberto pelo primeiro) e terminava com codigo 1, reabrindo a versao antiga.
+# Um atualizador por vez: o segundo sai sem instalar, sem resultado e sem reabrir; o primeiro reabre o programa.
+$updaterMutex = New-Object System.Threading.Mutex($false, 'PT2VHF_Sat_Tool_Updater')
+$owned = $false
+try { $owned = $updaterMutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $owned = $true }
+if (-not $owned) {
+    Write-Step "outro atualizador ja esta rodando; este sai sem instalar"
+    exit 0
+}
 
 function Get-Descendants([int]$root) {
     # Instantaneo da arvore enquanto o app ainda existe (PIDs dos filhos e netos).

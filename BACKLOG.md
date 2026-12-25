@@ -247,6 +247,25 @@
     mais nova vence e o nome manual vira apelido de busca. A "prévia da próxima passagem" ficou como resumo da órbita
     (época, idade, inclinação, período). Teste tests/test_v1101_manual_satellite.py.
 
+- **OTA falhava com "código 1" quando havia mais de uma cópia aberta** (relato do operador em 14/12/2026, OTA
+  1.9.8 → 1.9.9: "Instalador terminou com codigo 1 (o instalador nao iniciou; o programa pode ainda estar aberto)",
+  log do Inno "Defaulting to Cancel for suppressed message box ... is currently running" e "Got EAbort exception").
+  - [x] Causa: até a 1.9.8 dava para abrir várias cópias; cada cópia fez OTA e abriu o seu atualizador (o log mostra
+    dois PIDs em cada rodada), que espera só o próprio PID. A cópia que sobrava segurava o AppMutex e o Setup em
+    /SILENT /SUPPRESSMSGBOXES respondia Cancelar. Cada falha reabria duas cópias antigas, que tentavam de novo.
+  - **Feito (1.10.2)**: `InitializeSetup` do `installer/setup.iss` (roda antes da checagem do AppMutex), só no OTA:
+    se o AppMutex continuar presente após 15 s, fecha as cópias `PT2VHF-Sat-Tool*` (nunca `*Setup*`) com
+    CloseMainWindow e, após 20 s, à força. Vale também para o OTA a partir das versões antigas. `apply-update.ps1`:
+    mutex `PT2VHF_Sat_Tool_Updater`, um atualizador por vez (o segundo sai sem instalar nem reabrir). O CI mostrou que
+    um segundo Setup simultâneo nem inicia (mesmo /LOG aberto pelo primeiro) e termina com código 1.
+    CI: passo "OTA com outra cópia aberta e dois atualizadores ao mesmo tempo"; teste tests/test_v1102_ota_multiple_copies.py.
+- **Tela Apoie o projeto igual à do APRS Client** (pedido do operador em 25/12/2026: "aproveite a parte de doação do
+  app de aprs e use igual, mostrando o qrcode em cima e o coffee embaixo").
+  - **Feito (1.10.2)**: `sat_tool/support_dialog.py` refeito no layout do APRS Client v2.0.10: imagem fixa do Pix
+    (marca + QR Code + chave, `sat_tool/support_pix_image.py`, mesmo PNG do APRS) com o beneficiário esperado e o
+    aviso; embaixo, "Outras formas de contribuir" com Buy Me a Coffee e GitHub Sponsors. Saíram os valores sugeridos,
+    o Pix Copia e Cola gerado e o salvar QR. Traduções dos textos novos vindas do APRS Client.
+
 - **Assinatura dos binários Windows pela SignPath Foundation (plano OSS gratuito)** (registrado em 07/12/2026; pedido do
   operador: "assinar os binários Windows deste projeto com o plano gratuito da SignPath Foundation, como fiz no APRS Client")
   - [x] CI preparado: etapas de assinatura no `windows.yml` (EXE do programa e Portátil antes do Inno Setup; depois o
