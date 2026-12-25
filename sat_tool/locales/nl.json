@@ -550,5 +550,8 @@
 "Links openen in de standaardbrowser van het systeem. De betaling gebeurt op de website van de dienst, nooit in de app.",
 "Bijdragemogelijkheden worden gecontroleerd...",
 "internationale bijdrage",
-"eenmalige of terugkerende bijdrage"
+"eenmalige of terugkerende bijdrage",
+"In gebruik (30 d)",
+"Alleen satellieten tonen met een Heard- of Crew Active-melding aan AMSAT in de laatste 30 dagen. Satellieten buiten de AMSAT-catalogus (bv. AO-27, IO-117) hebben geen bevestiging en vallen buiten het filter.",
+"Satellieten in gebruik (30 dagen): meldingen van operators aan AMSAT, https://status.amsat.org (CC BY 4.0)."
 ]

@@ -550,5 +550,8 @@
 "I link si aprono nel browser predefinito del sistema. Il pagamento avviene sul sito del servizio, mai dentro l'app.",
 "Verifica dei metodi di contributo...",
 "contributo internazionale",
-"contributo singolo o ricorrente"
+"contributo singolo o ricorrente",
+"In uso (30 g)",
+"Mostra solo i satelliti con un rapporto Heard o Crew Active ad AMSAT negli ultimi 30 giorni. I satelliti fuori dal catalogo AMSAT (es. AO-27, IO-117) non hanno conferma e restano fuori dal filtro.",
+"Satelliti in uso (30 giorni): rapporti degli operatori ad AMSAT, https://status.amsat.org (CC BY 4.0)."
 ]

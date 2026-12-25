@@ -859,5 +859,12 @@
 "Downlink zusammen mit dem Uplink angeben.",
 "CTCSS ungültig: Hz verwenden, z. B. 67.0",
 "CTCSS außerhalb des Bereichs (60 bis 260 Hz).",
-"Gültiges TLE · NORAD {} · Epoche {} UTC ({} Tage) · Inklination {}° · Periode {} min"
+"Gültiges TLE · NORAD {} · Epoche {} UTC ({} Tage) · Inklination {}° · Periode {} min",
+"heute in Betrieb",
+"vor {} T in Betrieb",
+"● heute in Betrieb",
+"● vor {} T in Betrieb",
+"Letzte Heard/Crew-Active-Meldung an AMSAT: {}",
+"AMSAT: noch keine Nutzungsdaten; der Filter In Betrieb (30 T) blendet bis zum ersten Abruf nichts aus.",
+"AMSAT: {} Satelliten in den letzten 30 Tagen als in Betrieb bestätigt"
 ]

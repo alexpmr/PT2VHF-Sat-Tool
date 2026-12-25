@@ -859,5 +859,12 @@
 "Vul de downlink samen met de uplink in.",
 "Ongeldige CTCSS: gebruik Hz, bijv. 67.0",
 "CTCSS buiten bereik (60 tot 260 Hz).",
-"Geldige TLE · NORAD {} · epoch {} UTC ({} dagen) · inclinatie {}° · periode {} min"
+"Geldige TLE · NORAD {} · epoch {} UTC ({} dagen) · inclinatie {}° · periode {} min",
+"vandaag in gebruik",
+"{} d geleden in gebruik",
+"● vandaag in gebruik",
+"● {} d geleden in gebruik",
+"Laatste Heard/Crew Active-melding aan AMSAT: {}",
+"AMSAT: nog geen gebruiksgegevens; het filter In gebruik (30 d) verbergt niets tot de eerste download.",
+"AMSAT: {} satellieten bevestigd in gebruik in de laatste 30 dagen"
 ]

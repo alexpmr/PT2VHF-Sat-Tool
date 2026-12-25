@@ -28,12 +28,14 @@ from .qt_compat import (
 from .qt_compat import QWebEngineView, QGeoPositionInfoSource, qt_exec, QT_BINDING
 from skyfield.api import load
 from . import __version__
+from .build_info import version_with_date, version_date_html
 from . import i18n_runtime
 from .passfmt import radial_kmh_text
 from .appearance import DEFAULTS as THEME_DEFAULTS
 from .rotor_ui import RotorUiMixin
 from .cat import TS2000, available_ports, decode_satellite_status
 from . import manual_sats
+from . import amsat_activity
 from .catalog import refresh_orbits, load_orbits, refresh_transmitters, refresh_all_transmitters, load_transmitters, age_hours, satellite_search_text, normalized_satellite_search, DEFAULT_GROUPS
 from .config import Config, DEFAULT_SATELLITES, DEFAULT_SATELLITE_NAMES
 from .geolocation import GeoFix
@@ -59,6 +61,9 @@ WELCOME_SECONDS = 10   # v1.7.2: tempo do banner de abertura na tela
 
 
 TOP_BUTTON_WIDTH = 72   # v1.8.0: CAT, SDR e ROTOR com a mesma largura e altura
+# v1.10.3: filtro "Em uso (30 d)" (AMSAT)
+IN_USE_TIP = ("Mostrar só satélites com relato Heard ou Crew Active à AMSAT nos últimos 30 dias. "
+              "Satélite fora do catálogo da AMSAT (ex.: AO-27, IO-117) não tem confirmação e fica de fora do filtro.")
 
 
 def top_button_style(colors):
@@ -124,7 +129,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         i18n_runtime.install(_qt)
         i18n_runtime.set_locale("pt-BR")
         self._i18n_polish = i18n_runtime.PolishTranslator(QApplication.instance())
-        self.setWindowTitle(f'PT2VHF Sat Tool  •  v{__version__}')
+        self.setWindowTitle(f'PT2VHF Sat Tool  •  {version_with_date(__version__)}')
         icon_path=branding_asset('icon-256.png')
         if icon_path.exists():self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1650, 930)
@@ -213,6 +218,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.pos_source = None
         self.map_pick_active = False
         self.map_pick_position = None
+        # v1.10.3: satélites confirmados em uso em 30 dias (AMSAT, pela cópia do site); cache lido antes da tela
+        self.amsat=amsat_activity.load_cache(self.config.dir)
         self.init_ui()
         self.capture_static_language()
         self.load_fields()
@@ -239,6 +246,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
         # Delay startup network I/O until the UI is visible.
         QTimer.singleShot(1800, self.show_official_site_notice)
         QTimer.singleShot(12000, self.check_for_updates)
+        QTimer.singleShot(5000, self.refresh_amsat_activity)
+        self.amsat_timer=QTimer(self)
+        self.amsat_timer.timeout.connect(self.refresh_amsat_activity)
+        self.amsat_timer.start(amsat_activity.REFRESH_S*1000)
         if self.config.values.get("cat_auto_connect_startup",True) and self.config.values.get("port","").strip():
             QTimer.singleShot(1200, self.startup_cat_connect)
         if self.config.values.get("web_enabled",False):
@@ -455,7 +466,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
             icon=QLabel()
             icon.setPixmap(QPixmap(str(logo_path)).scaled(37,37,Qt.KeepAspectRatio,Qt.SmoothTransformation))
             header.addWidget(icon)
-        headline = QLabel(f'PT2VHF  SAT TOOL   v{__version__}')
+        headline = QLabel(f'PT2VHF  SAT TOOL   v{__version__}{version_date_html()}')  # data do build em fonte menor
         headline.setStyleSheet('font-size:20px;font-weight:800;color:#e9fbff;letter-spacing:1px')
         header.addWidget(headline)
         self.version_btn = QPushButton("Verificar atualizações")
@@ -545,7 +556,14 @@ class MainWindow(RotorUiMixin, QMainWindow):
         pick,pv=group("SATÉLITE E TRANSPONDER")
         self.search = QLineEdit();self.search.setPlaceholderText("Filtrar satélites por nome / NORAD...")
         self.search.textChanged.connect(self.filter_sats)
-        pv.addWidget(self.search)
+        # v1.10.3: filtro dos satélites confirmados em uso nos últimos 30 dias (AMSAT)
+        self.sat_in_use=QCheckBox("Em uso (30 d)")
+        self.sat_in_use.setToolTip(IN_USE_TIP)
+        self.sat_in_use.setChecked(bool(self.config.values.get("sat_in_use_filter",False)))
+        self.sat_in_use.toggled.connect(self.change_in_use_filter)
+        search_row=QHBoxLayout();search_row.setContentsMargins(0,0,0,0)
+        search_row.addWidget(self.search,1);search_row.addWidget(self.sat_in_use)
+        pv.addLayout(search_row)
         self.sat_list=QTableWidget(0,2)
         self.sat_list.setHorizontalHeaderLabels(["SATÉLITE / NORAD","MODOS"])
         self.sat_list.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -938,6 +956,11 @@ class MainWindow(RotorUiMixin, QMainWindow):
         clear_all.triggered.connect(lambda:self.set_catalog_categories(False))
         self.catalog_category.setMenu(self.catalog_category_menu)
         catalog_filters.addWidget(self.catalog_category)
+        self.catalog_in_use=QCheckBox("Em uso (30 d)")
+        self.catalog_in_use.setToolTip(IN_USE_TIP)
+        self.catalog_in_use.setChecked(bool(self.config.values.get("catalog_in_use_filter",False)))
+        self.catalog_in_use.toggled.connect(self.change_in_use_filter)
+        catalog_filters.addWidget(self.catalog_in_use)
         catalog_filters.addStretch(1)
         catalog_layout.addLayout(catalog_filters)
         catalog_actions=QHBoxLayout()
@@ -1326,9 +1349,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
         ll.addLayout(log_actions)
         root.addTab(logs,"LOGs / CAT")
         about=QWidget();about_layout=QVBoxLayout(about)
-        about_layout.addWidget(label(f"PT2VHF Sat Tool v{__version__} — Controle CAT do TS-2000"))
+        about_layout.addWidget(label(f"PT2VHF Sat Tool {version_with_date(__version__)} — Controle CAT do TS-2000"))
         about_layout.addWidget(label("Distribuição: Windows 10/11 x64 (Setup e Portátil), Linux x64 e macOS Apple Silicon."))
         about_layout.addWidget(label("Elementos orbitais: CelesTrak OMM/TLE. Transponders e modos: SatNOGS (créditos e licenças nos provedores)."))
+        about_layout.addWidget(label("Satélites em uso (30 dias): relatos dos operadores à AMSAT, https://status.amsat.org (CC BY 4.0)."))
         about_layout.addWidget(label("Site oficial e downloads: https://www.pt2vhf.com/sat · Licença MIT"))
         btn=QPushButton("Verificar versão");btn.clicked.connect(lambda:self.request_update(manual=True))
         about_layout.addWidget(btn)
@@ -2493,6 +2517,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         checked=set(self.enabled_satellite_ids())
         categories={name for name,action in self.catalog_category_actions.items()
                     if action.isChecked()} if hasattr(self,"catalog_category_actions") else set(DEFAULT_GROUPS)
+        only_in_use=self.in_use_filter_active("catalog_in_use")
         ids=[]
         for ident,obj in self.omm.items():
             # v1.9.7: marcados e satélites padrão buscados pelo NORAD ("defaults", ex.: IO-86 fora dos grupos)
@@ -2502,6 +2527,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
                     and manual_sats.CATEGORY not in cats):
                 continue
             if query and query not in satellite_search_text(ident,obj):
+                continue
+            if only_in_use and not self.satellite_in_use(ident):
                 continue
             ids.append(ident)
         ids.sort(key=lambda ident:str(self.omm[ident].get("OBJECT_NAME",ident)).casefold())
@@ -2521,6 +2548,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
                       ", ".join(info["modes"]) or "—",
                       ", ".join(f"{n:.3f}" for n in info["downlinks_mhz"][:3]) or "—",
                       info["status"]]
+                in_use=self.in_use_text(ident)
+                if in_use:cols[6]=f"{in_use} · {info['status']}" if info["status"] else in_use
                 for column,value in enumerate(cols):
                     cell=QTableWidgetItem(str(value))
                     cell.setFlags(cell.flags()&~Qt.ItemIsEditable)
@@ -2528,6 +2557,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
                     if ident in checked:
                         cell.setBackground(QBrush(QColor("#ffe36a")))
                         cell.setForeground(QBrush(QColor("#111111")))
+                    if in_use and column in (0,6):   # v1.10.3: marca verde de "em uso" (AMSAT, 30 d)
+                        cell.setForeground(QBrush(QColor("#0b6b2b" if ident in checked else "#4be08a")))
+                        cell.setToolTip(self.in_use_tooltip(ident))
                     self.catalog_table.setItem(row,column,cell)
             self.catalog_table.setSortingEnabled(True)
             if previous_id is not None:
@@ -2599,11 +2631,14 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.sat_combo.clear()
         search=text.casefold().strip()
         enabled=set(self.enabled_satellite_ids())
+        only_in_use=self.in_use_filter_active("sat_in_use")
         for ident,o in sorted(self.omm.items(),key=lambda item:item[1].get('OBJECT_NAME','')):
             if ident not in enabled:continue
+            # v1.10.3: o satélite em operação continua na lista mesmo sem confirmação de uso
+            if only_in_use and ident!=str(selected) and not self.satellite_in_use(ident):continue
             name=o.get('OBJECT_NAME',ident)
             if normalized_satellite_search(search) in satellite_search_text(ident,o):
-                self.sat_combo.addItem(f"{name}  ·  {ident}",ident)
+                self.sat_combo.addItem(f"{name}  ·  {ident}"+("  ·  ●" if self.satellite_in_use(ident) else ""),ident)
         if selected:
             idx=self.sat_combo.findData(str(selected))
             if idx>=0:self.sat_combo.setCurrentIndex(idx)
@@ -2615,8 +2650,12 @@ class MainWindow(RotorUiMixin, QMainWindow):
                 ident=str(self.sat_combo.itemData(row_index))
                 sat_obj=self.omm.get(ident,{})
                 name=str(sat_obj.get("OBJECT_NAME",ident))
-                item=QTableWidgetItem(name[:28]+"\nNORAD "+ident)
+                in_use=self.in_use_text(ident)
+                item=QTableWidgetItem(name[:28]+"\nNORAD "+ident+(f" · ● {in_use}" if in_use else ""))
                 item.setData(Qt.UserRole,ident)
+                if in_use:
+                    item.setForeground(QBrush(QColor("#4be08a")))
+                    item.setToolTip(self.in_use_tooltip(ident))
                 mode=self.suggested_mode_text(ident)
                 self.sat_list.setItem(row_index,0,item)
                 self.sat_list.setItem(row_index,1,QTableWidgetItem(mode))
@@ -4279,6 +4318,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.pending_jobs.discard(key)
         if self.rotor_result(key,data):
             return
+        if key=="amsat-activity":
+            self.amsat_activity_loaded(data)
+            return
         if key=="web-firewall":
             self._web_firewall=data
             self.web_refresh_diagnostics()
@@ -4717,6 +4759,57 @@ class MainWindow(RotorUiMixin, QMainWindow):
         if changed:
             c["named_defaults_applied"]=applied
             self.config.save()
+
+    # v1.10.3: satélites confirmados em uso nos últimos 30 dias (AMSAT) ------------------------------------
+    def satellite_in_use(self,ident):
+        obj=self.omm.get(str(ident),{})
+        return self.amsat.in_use(ident,str(obj.get("OBJECT_NAME","")))
+
+    def in_use_text(self,ident):
+        """'em uso hoje' / 'em uso há 3 d' quando há relato Heard/Crew Active em 30 dias; vazio sem confirmação."""
+        if not self.satellite_in_use(ident):return ""
+        obj=self.omm.get(str(ident),{})
+        age=amsat_activity.age_text(self.amsat.last_in_use(ident,str(obj.get("OBJECT_NAME",""))))
+        return "em uso hoje" if age=="hoje" else "em uso "+age
+
+    def in_use_tooltip(self,ident):
+        obj=self.omm.get(str(ident),{})
+        when=self.amsat.last_in_use(ident,str(obj.get("OBJECT_NAME","")))
+        stamp=datetime.fromtimestamp(when,timezone.utc).strftime("%d/%m/%Y %H:%M UTC") if when else "—"
+        return f"Último relato Heard/Crew Active à AMSAT: {stamp}"
+
+    def in_use_filter_active(self,name):
+        """Sem dado de 30 dias (primeira leitura ainda não feita) o filtro não esconde nada."""
+        box=getattr(self,name,None)
+        return bool(box is not None and box.isChecked() and self.amsat.available)
+
+    def in_use_summary(self):
+        if not self.amsat.available:
+            return "AMSAT: sem dados de uso ainda; o filtro Em uso (30 d) não esconde nada até a primeira leitura."
+        return f"AMSAT: {self.amsat.count_in_use()} satélites confirmados em uso nos últimos 30 dias"
+
+    def update_in_use_tooltips(self):
+        for box in (getattr(self,"sat_in_use",None),getattr(self,"catalog_in_use",None)):
+            if box is not None:box.setToolTip(IN_USE_TIP+"\n"+self.in_use_summary())
+
+    def change_in_use_filter(self,*args):
+        self.config.values["sat_in_use_filter"]=self.sat_in_use.isChecked()
+        self.config.values["catalog_in_use_filter"]=self.catalog_in_use.isChecked()
+        self.config.save()
+        self.update_in_use_tooltips()
+        self.filter_sats(self.search.text())
+        self.refresh_satellite_table()
+
+    def refresh_amsat_activity(self):
+        data_dir=self.config.dir
+        self.background("amsat-activity",lambda:amsat_activity.fetch(data_dir))
+
+    def amsat_activity_loaded(self,activity):
+        self.amsat=activity
+        self.update_in_use_tooltips()
+        self.log(self.in_use_summary())
+        self.filter_sats(self.search.text())
+        self.refresh_satellite_table()
 
     def enabled_satellite_ids(self):
         c=self.config.values

@@ -1,3 +1,17 @@
+## v1.10.3 (25/12/2026) — satélites em uso nos últimos 30 dias e data da versão
+
+> Pedidos do operador (25/12/2026): "em todas as versões, adicione a data da versão entre parênteses, fonte menor, do
+> dia em que foi gerada esta versão" e "adicione alguma forma de indicar ou poder filtrar os satélites usáveis por
+> radioamadores que foram confirmados em uso nos últimos 30 dias" ("android primeiro. Depois pc"); depois
+> "implemente e publique tudo". O Android saiu na 0.8.0 (PR #13 de sattoolandroid).
+
+- [x] Data do build entre parênteses, em fonte menor, ao lado da versão (topo, barra de título, Sobre), PR #53.
+- [x] `sat_tool/amsat_activity.py`: lê `https://www.pt2vhf.com/amsat-status.php` (`active30`, `hours_long: 720`) a cada
+  1 h, cache `amsat-status.json` com gravação atômica; casa pelo NORAD e, sem NORAD na AMSAT, pelo nome normalizado.
+- [x] Filtro **Em uso (30 d)** na Operação e na aba Satélites (salvos na configuração), marca verde e tooltip com o
+  último relato; crédito AMSAT na aba Sobre; textos nos 10 idiomas.
+- [ ] Ver no Windows real a marca e o filtro com o cache já baixado.
+
 ## v1.10.0 (12/12/2026) — privacidade no instalador e preparo da assinatura SignPath
 
 > Pedido do operador (12/12/2026): "Se tiver algo no backlog, pode parar a geração do vídeo, implementar, subir no site

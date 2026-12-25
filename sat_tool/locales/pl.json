@@ -550,5 +550,8 @@
 "Linki otwierają się w domyślnej przeglądarce systemu. Płatność odbywa się na stronie usługi, nigdy w aplikacji.",
 "Sprawdzanie sposobów wpłaty...",
 "wkład międzynarodowy",
-"wkład jednorazowy lub cykliczny"
+"wkład jednorazowy lub cykliczny",
+"W użyciu (30 d)",
+"Pokaż tylko satelity z raportem Heard lub Crew Active do AMSAT w ostatnich 30 dniach. Satelity spoza katalogu AMSAT (np. AO-27, IO-117) nie mają potwierdzenia i nie trafiają do filtra.",
+"Satelity w użyciu (30 dni): raporty operatorów do AMSAT, https://status.amsat.org (CC BY 4.0)."
 ]
