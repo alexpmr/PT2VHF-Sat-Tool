@@ -859,5 +859,12 @@
 "Indique la bajada junto con la subida.",
 "CTCSS inválido: use Hz, ej.: 67.0",
 "CTCSS fuera de rango (60 a 260 Hz).",
-"TLE válido · NORAD {} · época {} UTC ({} días) · inclinación {}° · período {} min"
+"TLE válido · NORAD {} · época {} UTC ({} días) · inclinación {}° · período {} min",
+"en uso hoy",
+"en uso hace {} d",
+"● en uso hoy",
+"● en uso hace {} d",
+"Último reporte Heard/Crew Active a AMSAT: {}",
+"AMSAT: aún sin datos de uso; el filtro En uso (30 d) no oculta nada hasta la primera lectura.",
+"AMSAT: {} satélites confirmados en uso en los últimos 30 días"
 ]

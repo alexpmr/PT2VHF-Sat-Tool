@@ -550,5 +550,8 @@
 "Los enlaces se abren en el navegador predeterminado del sistema. El pago se hace en el sitio del servicio, nunca dentro de la aplicación.",
 "Verificando los medios de contribución...",
 "contribución internacional",
-"contribución única o recurrente"
+"contribución única o recurrente",
+"En uso (30 d)",
+"Mostrar solo satélites con un reporte Heard o Crew Active a AMSAT en los últimos 30 días. Los satélites fuera del catálogo de AMSAT (p. ej., AO-27, IO-117) no tienen confirmación y quedan fuera del filtro.",
+"Satélites en uso (30 días): reportes de los operadores a AMSAT, https://status.amsat.org (CC BY 4.0)."
 ]

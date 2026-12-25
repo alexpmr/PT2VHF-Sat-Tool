@@ -859,5 +859,12 @@
 "Enter the downlink together with the uplink.",
 "Invalid CTCSS: use Hz, e.g. 67.0",
 "CTCSS out of range (60 to 260 Hz).",
-"Valid TLE · NORAD {} · epoch {} UTC ({} days) · inclination {}° · period {} min"
+"Valid TLE · NORAD {} · epoch {} UTC ({} days) · inclination {}° · period {} min",
+"in use today",
+"in use {} d ago",
+"● in use today",
+"● in use {} d ago",
+"Last Heard/Crew Active report to AMSAT: {}",
+"AMSAT: no usage data yet; the In use (30 d) filter hides nothing until the first download.",
+"AMSAT: {} satellites confirmed in use in the last 30 days"
 ]

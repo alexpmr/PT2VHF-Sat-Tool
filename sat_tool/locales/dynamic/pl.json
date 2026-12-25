@@ -859,5 +859,12 @@
 "Podaj downlink razem z uplinkiem.",
 "Nieprawidłowy CTCSS: użyj Hz, np. 67.0",
 "CTCSS poza zakresem (60–260 Hz).",
-"Poprawne TLE · NORAD {} · epoka {} UTC ({} dni) · inklinacja {}° · okres {} min"
+"Poprawne TLE · NORAD {} · epoka {} UTC ({} dni) · inklinacja {}° · okres {} min",
+"w użyciu dziś",
+"w użyciu {} d temu",
+"● w użyciu dziś",
+"● w użyciu {} d temu",
+"Ostatni raport Heard/Crew Active do AMSAT: {}",
+"AMSAT: brak jeszcze danych o użyciu; filtr W użyciu (30 d) niczego nie ukrywa do pierwszego odczytu.",
+"AMSAT: {} satelitów potwierdzonych w użyciu w ostatnich 30 dniach"
 ]
