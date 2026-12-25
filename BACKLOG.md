@@ -245,6 +245,15 @@
 
 ## Pendentes
 
+- **Escolher satélites pelo tipo de operação (FM, SSB, CW etc.)** (registrado em 13/12/2026, pedido do operador:
+  "escolher satélite com base no seu tipo de operação, como FM, SSB, CW, etc..."; só registrar, implementar na próxima
+  versão pedida)
+  - [ ] Filtro por modo na aba Satélites (e na escolha da tela principal): FM, SSB (USB/LSB, transponder linear), CW,
+    dados (AFSK/BPSK/FSK/GMSK), SSTV, APRS, com múltipla seleção, usando os transmissores do SatNOGS e os do satélite manual.
+  - [ ] "Marcar todos deste modo" para montar a lista de rastreio de uma vez; respeitar a escolha salva.
+  - [ ] Hoje já existe a sugestão automática por `radio_modes`/`radio_bands` (Configurações → Rádio) via
+    `choose_satellites`/`capability`; reaproveitar essa classificação em vez de criar outra.
+
 - **Entrada manual de satélite (nome, TLE, tudo manual)** (registrado em 12/12/2026, pedido do operador: "Faz uma
   entrada manual de satélite, entra com o nome, TLE Tudo manual pra um satélite. Isso é útil quando o satélite é muito
   novo (lançamento recente)"; só registrar, implementar na próxima versão pedida)
