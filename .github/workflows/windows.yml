@@ -632,7 +632,7 @@ jobs:
       - name: Atualizar instaladores, contadores e OTA
         run: |
           python3 scripts/publish_sat_to_site.py --version 1.10.2 --release-dir release --site-dir site \
-            --notes 'v1.10.2: corrige a atualização automática que falhava com "código 1" quando havia mais de uma cópia do programa aberta (versões até a 1.9.8): o instalador agora fecha as cópias que sobram e só um atualizador roda por vez. Inclui o satélite manual da v1.10.1. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
+            --notes 'v1.10.2: corrige a atualização automática que falhava com "código 1" quando havia mais de uma cópia do programa aberta (versões até a 1.9.8): o instalador agora fecha as cópias que sobram e só um atualizador roda por vez. Tela Apoie o projeto igual à do APRS Client: QR Code do Pix em cima e Buy Me a Coffee embaixo. Inclui o satélite manual da v1.10.1. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
       - name: Commit e push no site (Hostinger)
         working-directory: site
         run: |

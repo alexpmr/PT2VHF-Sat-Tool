@@ -48,7 +48,7 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 
 **Escopo do painel Web v1.10.2:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
 
-## Novidades v1.10.2 — atualização automática com várias cópias abertas
+## Novidades v1.10.2 — atualização automática com várias cópias abertas e nova tela Apoie o projeto
 
 - Corrigida a atualização automática que terminava com **"Instalador terminou com código 1 (o instalador não iniciou;
   o programa pode ainda estar aberto)"**. Nas versões até a 1.9.8 dava para abrir várias cópias do programa; cada
@@ -56,6 +56,9 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 - Agora, na atualização automática, o instalador fecha as cópias do Sat Tool que ainda estiverem abertas. Isso vale
   também para quem atualiza a partir das versões antigas, porque a correção está no instalador novo.
 - Se dois atualizadores começarem juntos, só um instala; o outro sai sem mexer em nada.
+- A tela **♥ Apoie o projeto** ficou igual à do PT2VHF APRS Client: o QR Code do Pix (com a chave) aparece em cima,
+  com o beneficiário esperado e o aviso para conferir os dados no banco; embaixo, **Buy Me a Coffee** e GitHub Sponsors,
+  que abrem no navegador padrão. O programa não gera mais valores nem código Pix.
 
 ## Novidades v1.10.1 — satélite manual
 
