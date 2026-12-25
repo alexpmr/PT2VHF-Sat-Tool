@@ -553,5 +553,11 @@
 "contribution ponctuelle ou récurrente",
 "En service (30 j)",
 "Afficher seulement les satellites avec un rapport Heard ou Crew Active à l'AMSAT au cours des 30 derniers jours. Les satellites absents du catalogue AMSAT (ex. : AO-27, IO-117) n'ont pas de confirmation et sont exclus du filtre.",
-"Satellites en service (30 jours) : rapports des opérateurs à l'AMSAT, https://status.amsat.org (CC BY 4.0)."
+"Satellites en service (30 jours) : rapports des opérateurs à l'AMSAT, https://status.amsat.org (CC BY 4.0).",
+"Modes : tous",
+"Choisir les satellites par type d'opération : FM (relais vocal), SSB (transpondeur linéaire), CW, données (AFSK/BPSK/FSK/GMSK), SSTV et APRS, d'après les canaux publiés sur SatNOGS et ceux du satellite manuel. Aucun mode coché : tout est affiché.",
+"Tous les modes",
+"Cocher les satellites de ces modes",
+"Coche pour le suivi tous les satellites affichés par le filtre actuel",
+"Données"
 ]

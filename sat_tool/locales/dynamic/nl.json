@@ -866,5 +866,7 @@
 "● {} d geleden in gebruik",
 "Laatste Heard/Crew Active-melding aan AMSAT: {}",
 "AMSAT: nog geen gebruiksgegevens; het filter In gebruik (30 d) verbergt niets tot de eerste download.",
-"AMSAT: {} satellieten bevestigd in gebruik in de laatste 30 dagen"
+"AMSAT: {} satellieten bevestigd in gebruik in de laatste 30 dagen",
+"Modes: {}",
+"Kies minstens één mode om satellieten aan te vinken"
 ]
