@@ -25,6 +25,7 @@ Invoke-Checked 'Executando testes unitarios' $Exe @('-m','pytest','-q','tests')
 Invoke-Checked 'Conferindo arquitetura' $Exe @('-c',"import struct; assert str(struct.calcsize('P') * 8) == '$Bits'")
 Invoke-Checked 'Conferindo binding Qt' $Exe @('-c',"from sat_tool.qt_compat import QT_BINDING; print(QT_BINDING)")
 Invoke-Checked 'Gerando icones oficiais' $Exe @('scripts/build_brand_assets.py')
+Invoke-Checked 'Gravando a data do build' $Exe @('scripts/stamp_build_date.py')
 $AppDir = 'dist/PT2VHF-Sat-Tool'
 if (Test-Path $AppDir) { Remove-Item $AppDir -Recurse -Force }
 Invoke-Checked 'Compilando executavel Windows' $Exe @('-m','PyInstaller','--noconfirm','--clean','--windowed','--onedir','--name','PT2VHF-Sat-Tool','--icon','assets/branding/app-icon.ico','--add-data','sat_tool/map.html;sat_tool','--add-data','sat_tool/locales;sat_tool/locales','--add-data','assets/branding/icon-256.png;assets/branding','--add-data','assets/branding/welcome-banner.jpg;assets/branding','--add-data','scripts/apply-update.ps1;scripts','--hidden-import','sat_tool.app','--hidden-import','sat_tool.cat','--hidden-import','sat_tool.support_dialog','--collect-submodules','sat_tool.support','--hidden-import','segno','--hidden-import','cryptography.hazmat.primitives.asymmetric.ed25519','--exclude-module','setuptools','--exclude-module','pkg_resources','--collect-all','skyfield','--collect-binaries','numpy','run.py')

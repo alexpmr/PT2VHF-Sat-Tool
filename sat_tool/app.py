@@ -28,6 +28,7 @@ from .qt_compat import (
 from .qt_compat import QWebEngineView, QGeoPositionInfoSource, qt_exec, QT_BINDING
 from skyfield.api import load
 from . import __version__
+from .build_info import version_with_date, version_date_html
 from . import i18n_runtime
 from .passfmt import radial_kmh_text
 from .appearance import DEFAULTS as THEME_DEFAULTS
@@ -124,7 +125,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         i18n_runtime.install(_qt)
         i18n_runtime.set_locale("pt-BR")
         self._i18n_polish = i18n_runtime.PolishTranslator(QApplication.instance())
-        self.setWindowTitle(f'PT2VHF Sat Tool  •  v{__version__}')
+        self.setWindowTitle(f'PT2VHF Sat Tool  •  {version_with_date(__version__)}')
         icon_path=branding_asset('icon-256.png')
         if icon_path.exists():self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1650, 930)
@@ -455,7 +456,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
             icon=QLabel()
             icon.setPixmap(QPixmap(str(logo_path)).scaled(37,37,Qt.KeepAspectRatio,Qt.SmoothTransformation))
             header.addWidget(icon)
-        headline = QLabel(f'PT2VHF  SAT TOOL   v{__version__}')
+        headline = QLabel(f'PT2VHF  SAT TOOL   v{__version__}{version_date_html()}')  # data do build em fonte menor
         headline.setStyleSheet('font-size:20px;font-weight:800;color:#e9fbff;letter-spacing:1px')
         header.addWidget(headline)
         self.version_btn = QPushButton("Verificar atualizações")
@@ -1326,7 +1327,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         ll.addLayout(log_actions)
         root.addTab(logs,"LOGs / CAT")
         about=QWidget();about_layout=QVBoxLayout(about)
-        about_layout.addWidget(label(f"PT2VHF Sat Tool v{__version__} — Controle CAT do TS-2000"))
+        about_layout.addWidget(label(f"PT2VHF Sat Tool {version_with_date(__version__)} — Controle CAT do TS-2000"))
         about_layout.addWidget(label("Distribuição: Windows 10/11 x64 (Setup e Portátil), Linux x64 e macOS Apple Silicon."))
         about_layout.addWidget(label("Elementos orbitais: CelesTrak OMM/TLE. Transponders e modos: SatNOGS (créditos e licenças nos provedores)."))
         about_layout.addWidget(label("Site oficial e downloads: https://www.pt2vhf.com/sat · Licença MIT"))

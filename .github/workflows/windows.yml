@@ -130,6 +130,8 @@ jobs:
       - name: Metadados de versão do EXE (nome do produto e versão, exigidos pela SignPath)
         shell: pwsh
         run: |
+          python scripts/stamp_build_date.py
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao gravar a data do build' }
           python scripts/make_version_info.py signpath-version-info.txt
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar signpath-version-info.txt' }
       - name: PyInstaller (native Windows EXE)
@@ -505,6 +507,7 @@ jobs:
           python scripts/build_brand_assets.py
       - name: PyInstaller
         run: |
+          python scripts/stamp_build_date.py
           python -m PyInstaller --noconfirm --clean --windowed --onedir --name PT2VHF-Sat-Tool \
             --icon assets/branding/icon-256.png --add-data 'sat_tool/map.html:sat_tool' --add-data 'sat_tool/locales:sat_tool/locales' \
             --add-data 'assets/branding/icon-256.png:assets/branding' --add-data 'assets/branding/welcome-banner.jpg:assets/branding' \
