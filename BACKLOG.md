@@ -259,6 +259,23 @@ Pedido do operador em 25/12/2026: "implemente o backlog e publique".
 
 ## Pendentes
 
+- [ ] **Gravador do áudio do SDR, com salvar e compartilhar** (pedido do operador em 29/12/2026: "um gravador para
+  gravar o áudio do SDR e permitir salvar e compartilhar"; registrado no backlog do Windows e do Android).
+  - Já existe: o painel SDR tem o áudio do RTL-SDR embutido e a opção "Gravar passagens automaticamente (AOS→LOS, WAV)",
+    com IQ do canal opcional (`sdr_record`, `sdr_record_iq`; `PassRecorder` em `sat_tool/sdr.py`, WAV 48 kHz mono em
+    `<pasta de configuração>/gravacoes`). Não há botão para gravar na hora, nem lista das gravações.
+  - Falta: botão Gravar/Parar manual no painel SDR (a qualquer momento, não só na passagem), indicação de gravando com
+    tempo e tamanho; lista das gravações com tocar, renomear, apagar, "Salvar como…" (escolher pasta) e
+    compartilhar (abrir a pasta com o arquivo selecionado e copiar o arquivo para a área de transferência, para colar
+    em e-mail/WhatsApp Web/Discord); opção de salvar em MP3/OGG menor além do WAV. Textos nos 10 idiomas.
+- [ ] **Elevação atual e tempo restante da passagem bem claros** (pedido do operador em 29/12/2026: "informar com
+  clareza qual a elevação corrente e quanto tempo restante da passagem"; registrado no Windows e no Android).
+  - Hoje: a elevação atual aparece na linha "Elevação" do quadro TELEMETRIA ORBITAL e como etiqueta "EL +34°" no
+    display LCD; a contagem para o LOS aparece no display (e em "LOS em …" no texto acessível); a linha
+    "AOS · TCA · LOS · Elevação máxima" mostra horários e a elevação **máxima**, não a atual.
+  - Falta: durante a passagem, um destaque grande e único com a elevação atual (subindo/descendo) e "Faltam mm:ss para
+    o LOS", visível sem procurar no display ou na telemetria (cor pelo tempo que resta); o mesmo no painel Web.
+
 - **Escolher satélites pelo tipo de operação (FM, SSB, CW etc.)** (registrado em 13/12/2026, pedido do operador:
   "escolher satélite com base no seu tipo de operação, como FM, SSB, CW, etc..."; só registrar, implementar na próxima
   versão pedida)
