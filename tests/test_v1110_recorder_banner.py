@@ -144,7 +144,7 @@ def test_manual_recording_with_video_from_the_sdr_panel_and_share(tmp_path):
             m4a=Path(d)/"gravacoes"/(rows[0]["stem"]+".m4a")
             assert m4a.exists() and m4a.stat().st_size>1000
             urls=app.clipboard().mimeData().urls()
-            assert urls and urls[0].toLocalFile()==str(m4a.resolve()), urls
+            assert urls and Path(urls[0].toLocalFile()).resolve()==m4a.resolve(), urls
             assert "Ctrl+V" in dlg.status.text()
             dlg.share("video")
             assert app.clipboard().mimeData().urls()[0].toLocalFile().endswith(".mp4")
