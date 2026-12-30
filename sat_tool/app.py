@@ -19,6 +19,7 @@ from .qt_compat import Qt, QTimer, QObject, Signal, Slot, QUrl
 from .crash_diagnostics import heartbeat,report_event,report_exception,diagnostic_dir
 from .log_journal import EventJournal
 from .qt_compat import QDoubleValidator, QFont, QIcon, QPixmap, QColor, QBrush
+from PySide6.QtWidgets import QSizePolicy
 from .qt_compat import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QLabel, QPushButton, QLineEdit, QComboBox, QGroupBox, QTabWidget, QPlainTextEdit,
@@ -53,7 +54,7 @@ from .web_ui import LocalStatusServer
 from .media import find_photo, photo_html
 from .operations import (select_next_pass, select_selected_satellite_pass,
                          frequency_prediction, status_at, orbital_age_days)
-from .core import (Station, now_utc, make_satellite, position, ground_track, footprint,
+from .core import (naked_eye_visible, Station, now_utc, make_satellite, position, ground_track, footprint,
                    predict_passes, transponder_options, doppler_frequencies, paired_linear_uplink,
                    ground_track_between, track_period_bounds)
 
@@ -775,6 +776,23 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.visibility=label("Aguardando localização")
         self.visibility.setObjectName('metric')
         sv.addWidget(self.visibility)
+        # v1.11.0: status AMSAT das últimas 24 h, log de QSOs e relato à AMSAT (paridade com o Android)
+        self.amsat_status=label("AMSAT —")
+        self.amsat_status.setStyleSheet("font-size:12px;font-weight:700;color:#9aa9b5")
+        self.amsat_status.setWordWrap(False)
+        self.amsat_status.setMinimumWidth(0)
+        self.amsat_status.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
+        qrow=None
+        self.qso_button=QPushButton("Log de QSOs")
+        self.qso_button.setToolTip("Registra o QSO desta passagem; exporta ADIF (LoTW) e envia ao QRZ.com")
+        self.qso_button.clicked.connect(self.open_qso_log)
+        self.amsat_report_button=QPushButton("Relatar à AMSAT")
+        self.amsat_report_button.setToolTip("Conte à AMSAT se você ouviu o satélite (status.amsat.org); "
+                                            "só sai quando você clicar em Enviar")
+        self.amsat_report_button.clicked.connect(self.open_amsat_report)
+        for b in (self.qso_button,self.amsat_report_button):
+            b.setStyleSheet("padding:1px 6px;font-size:11px")
+        # status e botões vão para a barra das passagens (sem roubar altura da aba em 1366×768)
         # v1.3.15: bloco "Próxima passagem do satélite selecionado" removido da
         # tela; os widgets continuam vivos (atualizados pelo timer) sem exibição.
         self._upcoming_group=upcoming
@@ -795,7 +813,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.pass_window.setToolTip("Quantas horas à frente a lista de passagens mostra (salvo nas configurações)")
         self.pass_window.currentIndexChanged.connect(self.change_pass_window)
         pass_bar.addWidget(self.pass_window)
-        pass_bar.addStretch(1)
+        pass_bar.addWidget(self.amsat_status,1)
+        pass_bar.addWidget(self.qso_button)
+        pass_bar.addWidget(self.amsat_report_button)
         self.pass_sort=QCheckBox("Ordenar por qualidade")
         self.pass_sort.setToolTip("Mostra primeiro as melhores passagens; desmarque para ordem cronológica")
         self.pass_sort.toggled.connect(lambda *_:self.render_pass_table())
@@ -1189,6 +1209,13 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.aos_sound.toggled.connect(lambda v:self.set_alarm_option("aos_alarm_sound",v))
         alert_layout.addWidget(self.aos_enabled)
         alert_layout.addWidget(self.aos_sound)
+        self.hide_not_heard=QCheckBox("Esconder satélites não ouvidos (AMSAT)")
+        self.hide_not_heard.setToolTip("Some da previsão e não toca alarme o satélite cujos relatos à AMSAT nas "
+                                       "últimas 24 h foram todos \"Não ouvido\". Sem relatos, ou dado da AMSAT com "
+                                       "mais de 6 h, não esconde.")
+        self.hide_not_heard.setChecked(bool(self.config.values.get("hide_not_heard",False)))
+        self.hide_not_heard.toggled.connect(lambda v:self.set_alarm_option("hide_not_heard",v))
+        alert_layout.addWidget(self.hide_not_heard)
         lead_row=QHBoxLayout()
         lead_row.addWidget(label("Antecedência do AOS"))
         self.aos_lead=QDoubleSpinBox()
@@ -2685,6 +2712,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
 
     def choose_satellite(self):
         ident=self.sat_combo.currentData()
+        if hasattr(self,"amsat_status"):
+            QTimer.singleShot(0,self.update_amsat_status)
         swapped=bool(self.config.values.get("main_sub_swapped",{}).get(str(ident or ""),False))
         self.radio.main_downlink_expected=not swapped
         if hasattr(self,"lcd"):
@@ -3783,6 +3812,28 @@ class MainWindow(RotorUiMixin, QMainWindow):
         except Exception as exc:
             self.next_frequencies.setText(f"Doppler indisponível: {exc}")
 
+    def update_pass_banner(self,pos,now):
+        """v1.11.0: elevação atual e tempo restante da passagem em destaque (TELEMETRIA ORBITAL e painel Web)."""
+        from .pass_banner import banner,text
+        event=self.next_candidate if isinstance(getattr(self,"next_candidate",None),dict) else None
+        b=banner(pos['elevation'],event,now,bool(pos['visible']))
+        self.pass_banner=b
+        self.visibility.setText(b['title']+("\n"+b['detail'] if b['detail'] else ""))
+        self.visibility.setAccessibleName(text(b))
+        self.visibility.setAlignment(Qt.AlignCenter)
+        if b['in_pass']:
+            self.visibility.setStyleSheet(f"font-size:22px;font-weight:800;color:#0b1720;background:{b['color']};"
+                                          "border-radius:6px;padding:4px 6px")
+        else:
+            self.visibility.setStyleSheet(f"font-size:16px;font-weight:800;color:{b['color']};padding:2px 4px")
+
+    def drop_ended_passes(self,now):
+        """v1.11.0 (como o Android 0.6.1): a passagem sai da lista no instante do LOS, sem esperar o recálculo."""
+        rows=[p for p in self.passes if p.get('los') is None or p['los']>now]
+        if len(rows)!=len(self.passes):
+            self.passes=rows
+            self.render_pass_table()
+
     def refresh_passes(self):
         """Recalculate selected satellite passes in background; countdown is live.
 
@@ -3832,6 +3883,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
                                                      downlink_hz=downlink,alive=alive)
                     except Exception:
                         item["quality"]=None
+                    try:
+                        item["naked_eye"]=naked_eye_visible(sat,station,p,self.ts)
+                    except Exception:
+                        item["naked_eye"]=False
                     out.append(item)
                     if len(out)>=100:
                         break
@@ -3946,10 +4001,13 @@ class MainWindow(RotorUiMixin, QMainWindow):
             q=p.get("quality")
             stars=q.label if q else "—"
             tips=(full_tooltip(p['aos']),full_tooltip(p.get('tca')),full_tooltip(p['los']))
-            for j,value in enumerate((aos,peak,los,duration,f"{p['max_el']:.0f}°",stars,modes)):
+            peak_el=f"{p['max_el']:.0f}°"+(" 👁" if p.get("naked_eye") else "")
+            for j,value in enumerate((aos,peak,los,duration,peak_el,stars,modes)):
                 cell=QTableWidgetItem(value)
                 cell.setTextAlignment(Qt.AlignVCenter | (Qt.AlignLeft if j in (5,6) else Qt.AlignCenter))
-                cell.setToolTip(q.tooltip if (j==5 and q) else tips[j] if j<3 else value)
+                cell.setToolTip(q.tooltip if (j==5 and q) else tips[j] if j<3 else
+                                ("Visível a olho nu: satélite iluminado pelo Sol com o céu escuro na estação"
+                                 if (j==4 and p.get("naked_eye")) else value))
                 if j==5:
                     cell.setForeground(QBrush(QColor("#f2c94c")))
                 if j==0:
@@ -4043,6 +4101,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
             self.config.save()
         for alert,lead in fired:
             aos=datetime.fromisoformat(alert["aos"])
+            if self.amsat_hidden(alert.get("norad")):
+                self.log(f'Aviso de passagem silenciado: {alert.get("name")} só "Não ouvido" à AMSAT em 24 h')
+                continue
             if lead<=120:
                 if self.aos_alarm_dialog is None:
                     row={"name":alert["name"],"id":alert["norad"],"aos":aos,"max_el":alert.get("max_el",0)}
@@ -4257,6 +4318,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
         if found is None:
             return
         key,row,remaining=found
+        if self.amsat_hidden(selected):
+            self.config.values['aos_alarm_fired']=(list(seen)+[key])[-160:]
+            self.log(f'Alarme AOS silenciado: NORAD {selected} só teve relatos "Não ouvido" à AMSAT em 24 h')
+            return
         self.config.values['aos_alarm_fired']=(list(seen)+[key])[-160:]
         self.config.save()
         self._open_aos_countdown(row,remaining,key)
@@ -4274,6 +4339,9 @@ class MainWindow(RotorUiMixin, QMainWindow):
         if (self.sat is not None and time.monotonic()-self._pass_refresh_last>=300
                 and "passes" not in self.pending_jobs):
             self.refresh_passes()
+        self.drop_ended_passes(now)
+        if int(now.timestamp())%15==0:
+            self.update_amsat_status()
         self.check_selected_aos_alarm(now)
         self.check_pass_alerts(now)
         try:
@@ -4292,8 +4360,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
                 for k,v in formats.items():self.orbit_metrics[k].setText(v)
                 self.orbit_metrics['radial_m_s'].setToolTip(
                     f"{pos['radial_m_s']:+.1f} m/s · positivo = afastando, negativo = aproximando")
-                self.visibility.setText('EM PASSAGEM' if pos['visible'] else 'ABAIXO DO HORIZONTE')
-                self.visibility.setStyleSheet('font-size:18px;font-weight:800;color:'+('#5ae1a6' if pos['visible'] else '#e1c27c'))
+                self.update_pass_banner(pos,now)
                 self.preview_doppler(pos=pos,when=now)
                 if (self.last_map_time is None or (now-self.last_map_time).total_seconds()>=12):
                     self.update_map();self.last_map_time=now
@@ -4817,12 +4884,76 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.filter_sats(self.search.text())
         self.refresh_satellite_table()
 
+    # v1.11.0: status AMSAT das últimas 24 h, como no Android -----------------------------------------------
+    def amsat_entries(self,ident):
+        obj=self.omm.get(str(ident),{})
+        return self.amsat.entries_for(ident,str(obj.get("OBJECT_NAME","")))
+
+    def amsat_badge(self,ident,tx_text=None):
+        if tx_text is None and str(ident)==str(self.sat_combo.currentData() or ""):
+            tx_text=f"{self.mode_combo.currentText()} {self.rx_mode.currentText()}"
+        return amsat_activity.badge(self.amsat_entries(ident),tx_text or "")
+
+    def amsat_badge_text(self,badge):
+        if badge is None:
+            return ""
+        from .i18n_runtime import tr
+        label_=tr(amsat_activity.STATUS_LABELS.get(badge["status"],"Sem relatos"))
+        age=tr(amsat_activity.hours_text(badge["last"]))
+        mode=badge["entry"].get("mode","")
+        return "● "+label_+(" "+age if age else "")+(f" ({mode})" if mode else "")
+
+    def amsat_hidden(self,ident):
+        """Opção "Esconder satélites não ouvidos": só com dado recente e todos os relatos de 24 h "Not Heard"."""
+        if not self.config.values.get("hide_not_heard",False) or not self.amsat.fresh():
+            return False
+        return amsat_activity.only_not_heard(self.amsat_entries(ident))
+
+    def update_amsat_status(self):
+        ident=str(self.sat_combo.currentData() or "")
+        badge=self.amsat_badge(ident) if ident else None
+        if badge is None:
+            self.amsat_status.setText("AMSAT —")
+            self.amsat_status.setStyleSheet("font-size:12px;font-weight:700;color:#9aa9b5")
+            from .i18n_runtime import tr
+            self.amsat_status.setToolTip("AMSAT 24 h: "+tr("sem dados deste satélite")+"\n"+amsat_activity.ATTRIBUTION)
+            self.amsat_report_button.setEnabled(False)
+            return
+        color=amsat_activity.STATUS_COLORS.get(badge["status"],"#9aa9b5")
+        self.amsat_status.setText("AMSAT "+self.amsat_badge_text(badge))
+        self.amsat_status.setStyleSheet(f"font-size:12px;font-weight:700;color:{color}")
+        lines=[]
+        for e in self.amsat_entries(ident):
+            lines.append(f"{e['display']}: {amsat_activity.STATUS_LABELS.get(e['status'],'Sem relatos')}"
+                         +(" "+amsat_activity.hours_text(e['last']) if e['last'] else ""))
+        self.amsat_status.setToolTip("\n".join(["AMSAT 24 h"]+lines+["",amsat_activity.ATTRIBUTION]))
+        self.amsat_report_button.setEnabled(True)
+
+    def open_amsat_report(self):
+        ident=str(self.sat_combo.currentData() or "")
+        entries=self.amsat_entries(ident)
+        if not entries:
+            QMessageBox.information(self,"Relatar à AMSAT","A AMSAT não lista este satélite.")
+            return
+        from .amsat_report_dialog import AmsatReportDialog
+        AmsatReportDialog(self,entries,self.sat_combo.currentText()).exec()
+
+    def open_qso_log(self):
+        from .qso_dialog import QsoDialog
+        dlg=getattr(self,"_qso_dialog",None)
+        if dlg is None:
+            dlg=self._qso_dialog=QsoDialog(self)
+        if not dlg.call.text().strip():
+            dlg.prefill()
+        dlg.show();dlg.raise_();dlg.activateWindow()
+
     def refresh_amsat_activity(self):
         data_dir=self.config.dir
         self.background("amsat-activity",lambda:amsat_activity.fetch(data_dir))
 
     def amsat_activity_loaded(self,activity):
         self.amsat=activity
+        self.update_amsat_status()
         self.update_in_use_tooltips()
         self.log(self.in_use_summary())
         self.filter_sats(self.search.text())
@@ -5351,7 +5482,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
             'tx':txt('pred_tx').replace('\n',' · '),
             'nextpass':txt('next_countdown'),
             'metrics':metrics,
-            'visibility':txt('visibility'),
+            'visibility':(__import__('sat_tool.pass_banner',fromlist=['text']).text(self.pass_banner)
+                          if getattr(self,'pass_banner',None) else txt('visibility')),
+            'pass_banner':{k:v for k,v in (getattr(self,'pass_banner',None) or {}).items()
+                           if k in ('in_pass','title','detail','color','trend')},
             'passes':passes,
             'orbit':orbit,
             **self.web_extra_snapshot(server),

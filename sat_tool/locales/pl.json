@@ -559,5 +559,18 @@
 "Wszystkie emisje",
 "Zaznacz satelity tych emisji",
 "Zaznacza do śledzenia wszystkie satelity widoczne przy obecnym filtrze",
-"Dane"
+"Dane",
+"Ukryj satelity niesłyszane (AMSAT)",
+"Usuwa z prognozy i wycisza alarm satelity, którego wszystkie raporty AMSAT z ostatnich 24 h to „Nie słyszany”. Bez raportów lub z danymi AMSAT starszymi niż 6 h nic nie jest ukrywane.",
+"Dziennik QSO",
+"Zapisuje QSO z tego przelotu; eksport ADIF (LoTW) i wysyłka do QRZ.com",
+"Zgłoś do AMSAT",
+"Powiedz AMSAT, czy słyszałeś satelitę (status.amsat.org); nic nie zostanie wysłane przed kliknięciem Wyślij",
+"AMSAT 24 h: —",
+"● Nagrywaj",
+"Nagrywa teraz dźwięk odbiornika do WAV (i wideo, jeśli zaznaczone), aż zatrzymasz",
+"Wideo (MP4)",
+"Razem z dźwiękiem nagrywa MP4 z wodospadem i danymi przelotu (satelita, elewacja, częstotliwość, czas do LOS), gotowy do WhatsApp",
+"Nagrania…",
+"Odtwarzaj, zmieniaj nazwę, usuwaj, zapisuj jako i udostępniaj nagrania"
 ]

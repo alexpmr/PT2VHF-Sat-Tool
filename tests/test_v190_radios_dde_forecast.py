@@ -231,7 +231,7 @@ def test_forecast_window_opens_from_the_main_window():
             w=gui.MainWindow(); w.show(); app.processEvents()
             assert w.forecast_button.text()=="PREVER"
             dlg=w.open_forecast(); app.processEvents()
-            assert dlg.isVisible() and dlg.table.columnCount()==6
+            assert dlg.isVisible() and dlg.table.columnCount()==7   # v1.11.0: + AMSAT 24 h
             assert dlg.status_label.text()  # sem estação ou sem satélites: avisa em vez de travar
             assert w.open_forecast() is dlg   # uma janela só
     ''')

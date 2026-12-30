@@ -80,6 +80,11 @@ ZOOMS = [("±12 kHz", 12_000), ("±25 kHz", 25_000), ("±50 kHz", 50_000), ("±1
          ("±250 kHz", 250_000), ("±480 kHz", 480_000)]
 
 
+def sdr_rec_clock(seconds: float) -> str:
+    s = int(max(0, seconds))
+    return f"{s // 3600}:{s // 60 % 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60:02d}:{s % 60:02d}"
+
+
 class WaterfallWidget(QWidget):
     """Waterfall com marcas do canal/filtro e do transponder; clique sintoniza (sinal tuned)."""
 
@@ -156,6 +161,22 @@ class WaterfallWidget(QWidget):
             p.drawText(6, self.height() - 6, f"{self.channel_hz / 1e6:.4f} MHz · ±{self.span_hz / 1e3:.0f} kHz")
         p.end()
 
+    def snapshot_image(self) -> QImage:
+        """v1.11.0: cópia do waterfall com a marca do canal, para o vídeo da gravação (sem depender da janela)."""
+        img = QImage(self.image.data, self.width_px, self.rows, self.width_px * 4, QImage.Format_ARGB32).copy()
+        if self.channel_hz:
+            p = QPainter(img)
+            span = 2 * self.span_hz or 1
+            x = lambda hz: (hz - (self.channel_hz - self.span_hz)) / span * self.width_px
+            if self.band:
+                p.fillRect(int(x(self.band[0])), 0, max(1, int(x(self.band[1]) - x(self.band[0]))), 4,
+                           QColor(120, 220, 160, 200))
+            p.setPen(QPen(QColor(255, 80, 80), 1))
+            xc = int(x(self.channel_hz))
+            p.drawLine(xc, 0, xc, self.rows)
+            p.end()
+        return img
+
     def _edge_hit(self, x: float) -> bool:
         if not self.channel_hz:
             return False
@@ -221,6 +242,8 @@ class SdrPanel(QWidget):
         from .rx_debug import RxAudioDebug
         self.rx_debug = RxAudioDebug(diagnostic_dir())
         self._sink_state = ""
+        from .sdr_recorder import SdrRecorder
+        self.recorder = SdrRecorder(self)
         self._build()
         self.fast = QTimer(self)
         self.fast.timeout.connect(self.fast_tick)
@@ -228,6 +251,9 @@ class SdrPanel(QWidget):
         self.ui_timer = QTimer(self)
         self.ui_timer.timeout.connect(self.drain)
         self.ui_timer.start(40)
+        self.video_timer = QTimer(self)          # v1.11.0: 10 quadros/s do vídeo da gravação
+        self.video_timer.timeout.connect(self.recorder.feed_video)
+        self.video_timer.start(100)
         self.detect_timer = QTimer(self)
         self.detect_timer.timeout.connect(self.detect)
         self.detect_timer.start(5000)
@@ -313,6 +339,21 @@ class SdrPanel(QWidget):
         self.wf_height.currentIndexChanged.connect(self.change_wf_height)
         bar2.addWidget(self.wf_height)
         bar2.addStretch(1)
+        # v1.11.0: gravar a qualquer momento, com vídeo opcional, e lista das gravações
+        self.rec_btn = QPushButton("● Gravar")
+        self.rec_btn.setToolTip("Grava agora o áudio do receptor em WAV (e o vídeo, se marcado), até você parar")
+        self.rec_btn.clicked.connect(self.toggle_manual_recording)
+        bar2.addWidget(self.rec_btn)
+        self.rec_video = QCheckBox("Vídeo (MP4)")
+        self.rec_video.setToolTip("Junto do áudio, grava um MP4 com o waterfall e os dados da passagem "
+                                  "(satélite, elevação, frequência, tempo para o LOS), pronto para o WhatsApp")
+        self.rec_video.setChecked(bool(self.cfg.get("sdr_record_video", False)))
+        self.rec_video.toggled.connect(lambda v: self.cfg.__setitem__("sdr_record_video", bool(v)))
+        bar2.addWidget(self.rec_video)
+        self.rec_list_btn = QPushButton("Gravações…")
+        self.rec_list_btn.setToolTip("Tocar, renomear, apagar, salvar como e compartilhar as gravações")
+        self.rec_list_btn.clicked.connect(self.open_recordings)
+        bar2.addWidget(self.rec_list_btn)
         self.detach_wf = QPushButton("⇱ Destacar waterfall")
         self.detach_wf.clicked.connect(lambda: self.toggle_detached("waterfall"))
         bar2.addWidget(self.detach_wf)
@@ -744,6 +785,7 @@ class SdrPanel(QWidget):
 
     def _on_audio(self, audio):
         self.ring.push(audio)
+        self.recorder.on_audio(audio)
         sstv_panel = getattr(self, "sstv", None)
         if sstv_panel is not None:
             sstv_panel.feed_sdr(audio)
@@ -918,17 +960,73 @@ class SdrPanel(QWidget):
         self._dispatch_rigs(snap)
 
     def _recording(self, snap):
-        rec = self.receiver
         visible = bool(snap.get("visible"))
-        if self.record.isChecked() and visible and not self._was_visible:
-            name = f"{datetime.now(timezone.utc):%Y%m%d_%H%M%S}_{snap['norad']}_{''.join(c for c in snap['name'] if c.isalnum())[:20]}"
-            rec.start_recording(self.w.config.dir / "gravacoes", name, self.record_iq.isChecked())
-            self.w.log(f"Gravação da passagem iniciada: {name}")
-        if self._was_visible and not visible and rec.status.recording:
-            path = rec.status.recording
-            rec.stop_recording()
-            self.w.log(f"Gravação da passagem concluída: {path}")
+        r = self.recorder
+        if self.record.isChecked() and visible and not self._was_visible and not r.active:
+            name = r.start("auto", snap, self.rec_video.isChecked(), self.record_iq.isChecked())
+            if name:
+                self.w.log(f"Gravação da passagem iniciada: {name}")
+        if self._was_visible and not visible and r.kind == "auto":
+            name = r.stop()
+            self.w.log(f"Gravação da passagem concluída: {r.folder / name}.wav")
         self._was_visible = visible
+
+    def toggle_manual_recording(self):
+        """v1.11.0: ● Gravar / ■ Parar a qualquer momento (também para uma gravação automática em curso)."""
+        r = self.recorder
+        if r.active:
+            name = r.stop()
+            self.w.log(f"Gravação concluída: {r.folder / name}.wav")
+            self._update_rec_button()
+            return
+        if not (self.receiver and self.receiver.status.running):
+            self.start_sdr()
+        if not (self.receiver and self.receiver.status.running):
+            QMessageBox.information(self, "Gravar", "Ligue o receptor RTL-SDR para gravar o áudio.")
+            return
+        name = r.start("manual", self.last_snapshot, self.rec_video.isChecked(), self.record_iq.isChecked())
+        if name:
+            self.w.log(f"Gravação iniciada: {name}" + (f" · {r.last_error}" if r.last_error else ""))
+        self._update_rec_button()
+
+    def _update_rec_button(self):
+        r = self.recorder
+        if r.active:
+            from .i18n_runtime import tr
+            self.rec_btn.setText(tr("■ Parar {}").format(sdr_rec_clock(r.elapsed())))
+            self.rec_btn.setStyleSheet("background:#b3261e;color:#fff;font-weight:800")
+            self.rec_btn.setToolTip(r.status_text())
+        else:
+            self.rec_btn.setText("● Gravar")
+            self.rec_btn.setStyleSheet("")
+            self.rec_btn.setToolTip("Grava agora o áudio do receptor em WAV (e o vídeo, se marcado), até você parar")
+
+    def open_recordings(self):
+        from .recordings_dialog import RecordingsDialog
+        dlg = getattr(self, "_rec_dialog", None)
+        if dlg is None:
+            dlg = self._rec_dialog = RecordingsDialog(self.w, self.recorder.folder)
+        dlg.reload()
+        dlg.show(); dlg.raise_(); dlg.activateWindow()
+
+    def video_info(self) -> dict:
+        """Dados que vão escritos no vídeo (satélite, frequência, elevação, tempo para o LOS, estação)."""
+        snap = self.last_snapshot or {}
+        b = getattr(self.w, "pass_banner", None) or {}
+        cfg = self.cfg
+        grid = ""
+        try:
+            from .aprs_info import latlon_to_maidenhead
+            grid = latlon_to_maidenhead(float(cfg.get("lat")), float(cfg.get("lon")), 4)
+        except Exception:
+            grid = ""
+        from . import __version__
+        from .i18n_runtime import tr
+        return {"satellite": snap.get("name") or "", "mode": snap.get("rx_mode") or "", "rx_hz": snap.get("rx_hz"),
+                "doppler_hz": snap.get("rx_offset_hz"), "elevation": snap.get("elevation"),
+                "azimuth": snap.get("azimuth"), "banner_title": tr(b.get("title", "")),
+                "banner_detail": tr(b.get("detail", "")), "banner_color": b.get("color", "#5ae1a6"),
+                "callsign": str(cfg.get("callsign") or "").upper(), "grid": grid, "version": "v" + __version__}
 
     # ------------------------------------------------------- equipamentos
     def connect_rigs(self):
@@ -1232,6 +1330,10 @@ class SdrPanel(QWidget):
                 self.sdr_status.setText(st.error)
                 if not self._prep_offered:
                     self.check_preparation(interactive=True)
+        if self.recorder.active and not (rec and rec.status.recording):
+            self.recorder.stop()       # receptor parou ou erro de disco: fecha o vídeo e o .json
+        if self.recorder.active or self.rec_btn.text() != "● Gravar":
+            self._update_rec_button()
         fed = False
         try:
             while True:
@@ -1266,8 +1368,10 @@ class SdrPanel(QWidget):
     def shutdown(self):
         for win in list(self._detached.values()):
             win.close()
-        for timer in (self.fast, self.ui_timer, self.detect_timer):
+        for timer in (self.fast, self.ui_timer, self.detect_timer, self.video_timer):
             timer.stop()
+        if self.recorder.active:
+            self.recorder.stop()
         if self.receiver:
             self.receiver.stop()
         if self.kiss:

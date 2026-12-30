@@ -559,5 +559,18 @@
 "Tutti i modi",
 "Seleziona i satelliti di questi modi",
 "Seleziona per il tracciamento tutti i satelliti mostrati dal filtro attuale",
-"Dati"
+"Dati",
+"Nascondi i satelliti non ascoltati (AMSAT)",
+"Toglie dalla previsione e non fa suonare l'allarme del satellite i cui rapporti AMSAT delle ultime 24 h sono tutti \"Non ascoltato\". Senza rapporti, o con dati AMSAT più vecchi di 6 h, non nasconde nulla.",
+"Registro QSO",
+"Registra il QSO di questo passaggio; esporta ADIF (LoTW) e invia a QRZ.com",
+"Segnala ad AMSAT",
+"Dite ad AMSAT se avete ascoltato il satellite (status.amsat.org); parte solo quando fate clic su Invia",
+"AMSAT 24 h: —",
+"● Registra",
+"Registra ora l'audio del ricevitore in WAV (e il video, se spuntato) finché non fermate",
+"Video (MP4)",
+"Insieme all'audio, registra un MP4 con la cascata e i dati del passaggio (satellite, elevazione, frequenza, tempo al LOS), pronto per WhatsApp",
+"Registrazioni…",
+"Riprodurre, rinominare, eliminare, salvare con nome e condividere le registrazioni"
 ]

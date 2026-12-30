@@ -559,5 +559,18 @@
 "Alle modes",
 "Satellieten van deze modes aanvinken",
 "Vinkt alle satellieten die het huidige filter toont aan om te volgen",
-"Data"
+"Data",
+"Niet gehoorde satellieten verbergen (AMSAT)",
+"Haalt de satelliet uit de voorspelling en laat geen alarm klinken als alle AMSAT-meldingen van de laatste 24 u \"Niet gehoord\" zijn. Zonder meldingen, of met AMSAT-gegevens ouder dan 6 u, wordt niets verborgen.",
+"QSO-logboek",
+"Legt de QSO van deze passage vast; exporteert ADIF (LoTW) en uploadt naar QRZ.com",
+"Melden aan AMSAT",
+"Laat AMSAT weten of u de satelliet hebt gehoord (status.amsat.org); er wordt pas verzonden als u op Verzenden klikt",
+"AMSAT 24 u: —",
+"● Opnemen",
+"Neemt nu de ontvangeraudio op als WAV (en de video, indien aangevinkt) tot u stopt",
+"Video (MP4)",
+"Samen met de audio wordt een MP4 opgenomen met de waterval en de passagegegevens (satelliet, elevatie, frequentie, tijd tot LOS), klaar voor WhatsApp",
+"Opnamen…",
+"Opnamen afspelen, hernoemen, verwijderen, opslaan als en delen"
 ]

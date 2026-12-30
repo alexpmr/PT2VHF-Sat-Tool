@@ -559,5 +559,18 @@
 "Todos os modos",
 "Marcar os satélites destes modos",
 "Marca para rastreio todos os satélites que aparecem com o filtro atual",
-"Dados"
+"Dados",
+"Esconder satélites não ouvidos (AMSAT)",
+"Some da previsão e não toca alarme o satélite cujos relatos à AMSAT nas últimas 24 h foram todos \"Não ouvido\". Sem relatos, ou dado da AMSAT com mais de 6 h, não esconde.",
+"Log de QSOs",
+"Registra o QSO desta passagem; exporta ADIF (LoTW) e envia ao QRZ.com",
+"Relatar à AMSAT",
+"Conte à AMSAT se você ouviu o satélite (status.amsat.org); só sai quando você clicar em Enviar",
+"AMSAT 24 h: —",
+"● Gravar",
+"Grava agora o áudio do receptor em WAV (e o vídeo, se marcado), até você parar",
+"Vídeo (MP4)",
+"Junto do áudio, grava um MP4 com o waterfall e os dados da passagem (satélite, elevação, frequência, tempo para o LOS), pronto para o WhatsApp",
+"Gravações…",
+"Tocar, renomear, apagar, salvar como e compartilhar as gravações"
 ]

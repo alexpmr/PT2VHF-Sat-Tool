@@ -10,6 +10,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 from .core import make_satellite, predict_passes, now_utc
+from .i18n_runtime import tr
 
 
 def forecast_passes(orbits: dict, ids, station, *, hours: float = 24, min_elevation: float = 10.0,
@@ -93,8 +94,9 @@ def open_forecast(window):
     status = QLabel("Satélites selecionados, estação salva e horário local.")
     status.setWordWrap(True)
     lay.addWidget(status)
-    table = QTableWidget(0, 6)
-    table.setHorizontalHeaderLabels(["Satélite", "AOS local", "TCA local", "LOS local", "Duração", "Elevação máxima"])
+    table = QTableWidget(0, 7)
+    table.setHorizontalHeaderLabels(["Satélite", "AOS local", "TCA local", "LOS local", "Duração", "Elevação máxima",
+                                     "AMSAT 24 h"])
     table.setEditTriggers(QTableWidget.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectRows)
     table.verticalHeader().setVisible(False)
@@ -109,22 +111,33 @@ def open_forecast(window):
         if error:
             status.setText(f"Falha ao calcular: {error}")
             return
+        # v1.11.0: status AMSAT de 24 h em cada passagem e opção de esconder os só "Não ouvido" (como no Android)
+        hidden = [p for p in passes if hasattr(window, "amsat_hidden") and window.amsat_hidden(p["id"])]
+        passes = [p for p in passes if p not in hidden]
         state["passes"] = passes
         table.setRowCount(len(passes))
+        from .qt_compat import QColor
+        from . import amsat_activity
         for r, p in enumerate(passes):
+            badge = window.amsat_badge(p["id"], "") if hasattr(window, "amsat_badge") else None
             values = [f"{p['name']} ({p['id']})", local(p["aos"]), local(p.get("tca")), local(p["los"]),
-                      duration_text(p["duration_s"]), f"{p['max_el']:.1f}°"]
+                      duration_text(p["duration_s"]), f"{p['max_el']:.1f}°",
+                      window.amsat_badge_text(badge) if badge else "—"]
             for c, value in enumerate(values):
                 item = QTableWidgetItem(value)
                 if c == 0:
                     item.setData(Qt.UserRole, p["id"])
                 if c == 5 and p["max_el"] >= 45:
                     item.setForeground(Qt.green)
+                if c == 6 and badge:
+                    item.setForeground(QColor(amsat_activity.STATUS_COLORS.get(badge["status"], "#9aa9b5")))
                 table.setItem(r, c, item)
         table.resizeColumnsToContents()
         save.setEnabled(bool(passes))
         status.setText(f"{len(passes)} passagens de {state['count']} satélites nas próximas "
-                       f"{hours.value():.0f} h com elevação máxima a partir de {min_el.value():.0f}°.")
+                       f"{hours.value():.0f} h com elevação máxima a partir de {min_el.value():.0f}°."
+                       + (" " + tr("{} escondidas: só \"Não ouvido\" à AMSAT em 24 h.").format(len(hidden))
+                          if hidden else ""))
 
     bridge.done.connect(fill)
 
