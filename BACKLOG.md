@@ -1,3 +1,40 @@
+## v1.11.0 (30/12/2026) — gravador do SDR com vídeo, elevação e tempo restante, paridade com o Android
+
+Pedidos do operador: 29/12/2026 ("backlog todos": gravador do áudio do SDR com salvar e compartilhar; elevação
+corrente e tempo restante da passagem com clareza); 30/12/2026 ("gere para todas as plataformas o backlog e os
+recursos que implementamos só em uma, para tudo ficar igual"; vídeo: "grave só o que precisa e não a tela inteira.
+Salvando localmente e compartilhando em whatsapp"; "pode gerar nova versão para todas as plataformas").
+
+- [x] **Gravador do SDR** (`sat_tool/sdr_recorder.py`, `recordings.py`, `recordings_dialog.py`): ● Gravar / ■ Parar a
+  qualquer momento, com tempo e tamanho; a gravação automática da passagem não interrompe a manual; `<base>.json` com
+  satélite, modo, frequência, início, fim e duração. Lista **Gravações…**: tocar, renomear (todos os arquivos),
+  apagar, salvar como (WAV/M4A/MP4), abrir pasta, compartilhar áudio (M4A) e vídeo (MP4).
+- [x] **Vídeo MP4** (`media_export.py`, `video_frame.py`): waterfall + dados da passagem + áudio do SDR, 960×540 a
+  10 quadros/s (~650 kbit/s), pelo FFmpeg do Qt Multimedia (QVideoFrameInput/QAudioBufferInput, Qt ≥ 6.8), sem gravar
+  a tela. Tempo do vídeo tirado do áudio (sem dessincronizar). H.264 no Windows (Media Foundation); onde não houver,
+  o MP4 sai com outro codec e a janela avisa que o WhatsApp pode não tocar.
+- [x] **WhatsApp**: WAV vira M4A (AAC 64 kbit/s mono, ~10× menor, toca na conversa); o arquivo vai para a área de
+  transferência como arquivo (Ctrl+V no WhatsApp Desktop/Web) e a pasta abre com ele selecionado. Aviso acima de
+  64 MB (limite padrão de vídeo; como documento, até 2 GB).
+- [x] **Elevação atual e tempo restante** (`pass_banner.py`): o quadro de visibilidade da TELEMETRIA ORBITAL mostra
+  "▲ 34° subindo / Faltam 05:12 para o LOS" (verde > 3 min, âmbar ≤ 3 min, vermelho ≤ 1 min) e, fora da passagem,
+  "AOS em … · máx …°"; o painel Web ganhou o mesmo destaque no topo.
+- [x] **Paridade com o Android**: log de QSOs (`qso_log.py`, `qso_dialog.py`: ADIF 3.1.4 com PROP_MODE=SAT, SAT_NAME,
+  BAND/BAND_RX; envio ao QRZ.com `ACTION=INSERT`); status AMSAT de 24 h por satélite e modo (regra do Android: o modo
+  do transmissor escolhido manda) na barra das passagens e numa coluna da previsão; **Relatar à AMSAT** (POST
+  `/api/v1/reports.php`, só com o clique); **Esconder satélites não ouvidos (AMSAT)** (só com dado ≤ 6 h; some da
+  previsão e não toca alarme); passagem **visível a olho nu** 👁 (Sol < −6° na estação e satélite fora da sombra
+  cilíndrica da Terra); passagem sai da lista no LOS (Android 0.6.1).
+- Do Android, não levados (não fazem sentido no computador): apontamento por bússola/GPS e realidade aumentada
+  (sem sensores nem câmera traseira), serviço em primeiro plano para escutar com a tela apagada (no PC o programa já
+  recebe minimizado), atualização pelo Google Play (o Windows tem o OTA do site), "Fechar o SAT?" no botão Voltar e
+  nome curto no ícone. Já existiam no Windows: waterfall do transponder inteiro (zoom até a captura toda), SSTV com o
+  áudio do SDR, filtro por modo, satélite manual, Em uso (30 d), data da versão, estrelas de qualidade.
+- Testes: tests/test_v1110_recorder_banner.py e tests/test_v1110_android_parity.py; autoteste do EXE grava M4A e MP4
+  e mostra o codec do vídeo. Traduções nos 10 idiomas (scripts/i18n_v1110.py).
+- [ ] Testar no Windows real com o RTL-SDR: gravar uma passagem com vídeo, compartilhar no WhatsApp Desktop (áudio e
+  vídeo), conferir que o vídeo toca no celular. Enviar um QSO de teste ao QRZ.com e um relato real à AMSAT.
+
 ## v1.10.4 (25/12/2026) — escolher satélites pelo tipo de operação
 
 Pedido do operador em 25/12/2026: "implemente o backlog e publique".
@@ -258,6 +295,23 @@ Pedido do operador em 25/12/2026: "implemente o backlog e publique".
   com equipamento real (ERC-M sem cabo, ICOM/Kenwood, WiSpDDE, 2 monitores).
 
 ## Pendentes
+
+- [x] **Gravador do áudio do SDR, com salvar e compartilhar** — **feito na 1.11.0** (pedido do operador em 29/12/2026: "um gravador para
+  gravar o áudio do SDR e permitir salvar e compartilhar"; registrado no backlog do Windows e do Android).
+  - Já existe: o painel SDR tem o áudio do RTL-SDR embutido e a opção "Gravar passagens automaticamente (AOS→LOS, WAV)",
+    com IQ do canal opcional (`sdr_record`, `sdr_record_iq`; `PassRecorder` em `sat_tool/sdr.py`, WAV 48 kHz mono em
+    `<pasta de configuração>/gravacoes`). Não há botão para gravar na hora, nem lista das gravações.
+  - Falta: botão Gravar/Parar manual no painel SDR (a qualquer momento, não só na passagem), indicação de gravando com
+    tempo e tamanho; lista das gravações com tocar, renomear, apagar, "Salvar como…" (escolher pasta) e
+    compartilhar (abrir a pasta com o arquivo selecionado e copiar o arquivo para a área de transferência, para colar
+    em e-mail/WhatsApp Web/Discord); opção de salvar em MP3/OGG menor além do WAV. Textos nos 10 idiomas.
+- [x] **Elevação atual e tempo restante da passagem bem claros** — **feito na 1.11.0** (pedido do operador em 29/12/2026: "informar com
+  clareza qual a elevação corrente e quanto tempo restante da passagem"; registrado no Windows e no Android).
+  - Hoje: a elevação atual aparece na linha "Elevação" do quadro TELEMETRIA ORBITAL e como etiqueta "EL +34°" no
+    display LCD; a contagem para o LOS aparece no display (e em "LOS em …" no texto acessível); a linha
+    "AOS · TCA · LOS · Elevação máxima" mostra horários e a elevação **máxima**, não a atual.
+  - Falta: durante a passagem, um destaque grande e único com a elevação atual (subindo/descendo) e "Faltam mm:ss para
+    o LOS", visível sem procurar no display ou na telemetria (cor pelo tempo que resta); o mesmo no painel Web.
 
 - **Escolher satélites pelo tipo de operação (FM, SSB, CW etc.)** (registrado em 13/12/2026, pedido do operador:
   "escolher satélite com base no seu tipo de operação, como FM, SSB, CW, etc..."; só registrar, implementar na próxima

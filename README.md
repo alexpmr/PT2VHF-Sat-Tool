@@ -4,17 +4,17 @@
 
 ## Downloads — Windows, Linux e macOS
 
-**PT2VHF Sat Tool v1.10.4 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
+**PT2VHF Sat Tool v1.11.0 — Windows 10/11 x64, Linux x64 e macOS Apple Silicon**.
 
 **Novo site oficial: [www.PT2VHF.com](https://www.pt2vhf.com/sat)** — downloads (Setup e Portátil), novas versões e somas SHA-256 ficam no site. A partir da v1.3.14 o atualizador consulta exclusivamente `https://www.pt2vhf.com/update.php?product=sat`.
 
 | Edição | Download direto |
 | --- | --- |
-| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.4-Win11-x64-Setup.exe) |
-| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.4-Win11-x64-Portable.exe) |
-| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.4-Linux-x64.tar.gz) |
-| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.4-Linux-x64.deb) |
-| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.10.4-macOS-arm64.dmg) |
+| **Instalável x64** | [Setup (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.11.0-Win11-x64-Setup.exe) |
+| **Portátil x64** | [Portable (.exe)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.11.0-Win11-x64-Portable.exe) |
+| **Linux x64** | [Pacote (.tar.gz)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.11.0-Linux-x64.tar.gz) |
+| **Ubuntu/Mint x64** | [Pacote (.deb)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.11.0-Linux-x64.deb) |
+| **macOS ARM64** | [Imagem (.dmg)](https://www.pt2vhf.com/downloads/sat-tool/PT2VHF-Sat-Tool-v1.11.0-macOS-arm64.dmg) |
 
 O sufixo `Win11-x64` é mantido para compatibilidade com o atualizador e também atende ao Windows 10 1809+.
 
@@ -46,7 +46,27 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 4. Se outro computador/celular não alcançar a página, use **Liberar no firewall do Windows** (regra só para a porta, perfil Privado, só a rede local; o Windows pede confirmação) e confira na lista **Endereços desta máquina** o IPv4 da mesma rede do outro aparelho. Não configure redirecionamento de porta no roteador.
 5. Opcional: **Permitir controle pela rede (sem PTT)** com **PIN da estação** (4 a 12 dígitos). O navegador passa a poder escolher satélite, ligar/desligar Auto CAT, A/B, RX ONLY e rastrear/estacionar/PARAR o rotor. Cada ação pede o PIN e vai para o log com o IP; PTT/TX nunca é acionado pela rede.
 
-**Escopo do painel Web v1.10.4:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+**Escopo do painel Web v1.11.0:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
+
+## Novidades v1.11.0 — gravador do SDR (áudio e vídeo), elevação e tempo restante em destaque, recursos do Android
+
+- **Gravador do SDR**: botão **● Gravar / ■ Parar** no Receptor SDR grava a qualquer momento (WAV 48 kHz), com tempo
+  e tamanho no botão; a gravação automática AOS→LOS continua. **Vídeo (MP4)** grava junto um vídeo 960×540 com o
+  waterfall, os dados da passagem (satélite, modo, frequência com Doppler, elevação, azimute, tempo para o LOS,
+  indicativo, locator e hora UTC) e o áudio do SDR, gerado pelo próprio programa (não grava a tela).
+- **Gravações…**: lista com tocar, renomear, apagar, salvar como (WAV, M4A ou MP4) e abrir a pasta.
+  **Compartilhar áudio (M4A)** converte o WAV em M4A (AAC 64 kbit/s, toca direto no WhatsApp e fica ~10× menor);
+  **Compartilhar vídeo (MP4)** usa o MP4 (H.264 + AAC no Windows). Os dois põem o arquivo na área de transferência
+  (Ctrl+V na conversa do WhatsApp Desktop/Web, no e-mail ou no Discord) e abrem a pasta com ele selecionado.
+  Vídeo acima de 64 MB: enviar como Documento (até 2 GB).
+- **Elevação atual e tempo restante**: na TELEMETRIA ORBITAL, durante a passagem, "▲ 34° subindo" / "Faltam 05:12
+  para o LOS" em destaque, com cor pelo tempo que resta (verde, âmbar nos 3 últimos minutos, vermelho no último);
+  fora da passagem, "AOS em …" e a elevação máxima. O mesmo destaque aparece no topo do painel Web.
+- Do SAT Tool Android: **Log de QSOs** (registro rápido, ADIF 3 com PROP_MODE=SAT/SAT_NAME para o LoTW e envio ao
+  logbook do QRZ.com com a sua chave de API); **status AMSAT de 24 h** do satélite (Ouvido, Só telemetria, Não
+  ouvido, Tripulação ativa) na barra das passagens e na previsão; **Relatar à AMSAT** (só envia com o seu clique);
+  opção **Esconder satélites não ouvidos (AMSAT)** nos alarmes; passagem **visível a olho nu** (👁) e passagem que sai
+  da lista no instante do LOS.
 
 ## Novidades v1.10.4 — escolher satélites pelo tipo de operação
 

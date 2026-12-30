@@ -227,3 +227,47 @@ def track_period_bounds(now:datetime, period_hours:float, direction:str, last_pa
         return None,(now,now+period)
     half=period/2
     return (now-half,now),(now,now+half)
+
+
+# v1.11.0: passagem visível a olho nu (como o SAT Tool Android): satélite iluminado pelo Sol com o observador no
+# escuro (Sol abaixo de −6°, crepúsculo civil) em algum momento da passagem. Sol pela fórmula de baixa precisão do
+# Astronomical Almanac (~0,01°) e sombra cilíndrica da Terra: sem efemérides externas.
+def sun_unit_vector(jd: float) -> tuple[float, float, float]:
+    n = jd - 2451545.0
+    L = radians((280.460 + 0.9856474 * n) % 360)
+    g = radians((357.528 + 0.9856003 * n) % 360)
+    lam = L + radians(1.915) * sin(g) + radians(0.020) * sin(2 * g)
+    eps = radians(23.439 - 0.0000004 * n)
+    return (cos(lam), cos(eps) * sin(lam), sin(eps) * sin(lam))
+
+
+def sunlit(sat_km, sun) -> bool:
+    x, y, z = sat_km
+    d = x * sun[0] + y * sun[1] + z * sun[2]
+    if d >= 0:
+        return True
+    perp2 = (x - d * sun[0]) ** 2 + (y - d * sun[1]) ** 2 + (z - d * sun[2]) ** 2
+    return perp2 > 6378.137 ** 2
+
+
+def naked_eye_visible(sat, station: Station, p: dict, ts=None, step_s: float = 30.0) -> bool:
+    from math import sqrt
+    from skyfield.api import load, wgs84
+    if not p.get("aos") or not p.get("los") or p["los"] <= p["aos"]:
+        return False
+    ts = ts or load.timescale(builtin=True)
+    site = wgs84.latlon(station.lat, station.lon, elevation_m=station.altitude_m)
+    span = (p["los"] - p["aos"]).total_seconds()
+    n = max(2, min(80, int(span / step_s) + 1))
+    whens = [p["aos"] + timedelta(seconds=span * i / (n - 1)) for i in range(n)]
+    t = ts.from_datetimes(whens)
+    sat_pos = sat.at(t).position.km
+    obs_pos = site.at(t).position.km
+    for i in range(n):
+        sun = sun_unit_vector(float(t.tt[i]) if hasattr(t.tt, "__len__") else float(t.tt))
+        o = (obs_pos[0][i], obs_pos[1][i], obs_pos[2][i])
+        norm = sqrt(o[0] ** 2 + o[1] ** 2 + o[2] ** 2)
+        sun_alt = degrees(asin(max(-1.0, min(1.0, (o[0] * sun[0] + o[1] * sun[1] + o[2] * sun[2]) / norm))))
+        if sun_alt < -6.0 and sunlit((sat_pos[0][i], sat_pos[1][i], sat_pos[2][i]), sun):
+            return True
+    return False

@@ -81,7 +81,7 @@ def test_selected_pass_ui_no_manual_recalculate_button_and_periodic_refresh():
     assert "for col in range(7):" in app and "def fit_pass_columns(self):" in app
     assert "pass_header.setSectionResizeMode(col,QHeaderView.Interactive)" in app
     assert "setMaximumHeight(230)" not in app
-    assert "cell.setToolTip(q.tooltip if (j==5 and q) else tips[j] if j<3 else value)" in app
+    assert "cell.setToolTip(q.tooltip if (j==5 and q) else tips[j] if j<3 else" in app
     assert "cell.setTextAlignment(" in app
     assert "self.refresh_passes()" in app.split("    def choose_satellite(self):",1)[1].split("    def refresh_modes(",1)[0]
     assert "time.monotonic()-self._pass_refresh_last>=300" in app

@@ -559,5 +559,18 @@
 "Tous les modes",
 "Cocher les satellites de ces modes",
 "Coche pour le suivi tous les satellites affichés par le filtre actuel",
-"Données"
+"Données",
+"Masquer les satellites non entendus (AMSAT)",
+"Retire de la prévision et ne sonne pas l'alarme du satellite dont tous les rapports AMSAT des dernières 24 h sont « Non entendu ». Sans rapport, ou avec des données AMSAT de plus de 6 h, rien n'est masqué.",
+"Journal des QSO",
+"Enregistre le QSO de ce passage ; export ADIF (LoTW) et envoi vers QRZ.com",
+"Signaler à l'AMSAT",
+"Indiquez à l'AMSAT si vous avez entendu le satellite (status.amsat.org) ; rien n'est envoyé avant le clic sur Envoyer",
+"AMSAT 24 h : —",
+"● Enregistrer",
+"Enregistre maintenant l'audio du récepteur en WAV (et la vidéo, si cochée) jusqu'à l'arrêt",
+"Vidéo (MP4)",
+"Avec l'audio, enregistre un MP4 avec la cascade et les données du passage (satellite, élévation, fréquence, temps jusqu'au LOS), prêt pour WhatsApp",
+"Enregistrements…",
+"Lire, renommer, supprimer, enregistrer sous et partager les enregistrements"
 ]

@@ -559,5 +559,18 @@
 "All modes",
 "Mark the satellites of these modes",
 "Marks for tracking every satellite shown by the current filter",
-"Data"
+"Data",
+"Hide satellites not heard (AMSAT)",
+"Removes from the forecast and silences the alarm of a satellite whose AMSAT reports in the last 24 h were all \"Not heard\". With no reports, or AMSAT data older than 6 h, nothing is hidden.",
+"QSO log",
+"Logs the QSO of this pass; exports ADIF (LoTW) and uploads to QRZ.com",
+"Report to AMSAT",
+"Tell AMSAT whether you heard the satellite (status.amsat.org); nothing is sent until you click Send",
+"AMSAT 24 h: —",
+"● Record",
+"Records the receiver audio to WAV now (and the video, if ticked) until you stop",
+"Video (MP4)",
+"Together with the audio, records an MP4 with the waterfall and the pass data (satellite, elevation, frequency, time to LOS), ready for WhatsApp",
+"Recordings…",
+"Play, rename, delete, save as and share the recordings"
 ]

@@ -71,10 +71,12 @@ button,select,input{font:inherit;border-radius:6px;border:1px solid #3d6a88;back
 button:hover{background:#1f4d70}button.stop{background:#b3261e;border-color:#ff8a80;font-weight:800}
 button.on{background:#125743;border-color:#5af08a}select{max-width:100%}#pin{width:9em}
 #ctlmsg{min-height:1.2em}
+#passbanner{display:none;text-align:center;border-radius:8px;padding:10px;margin-bottom:12px;color:#0b1720;font-weight:900}
+#passbanner.on{display:block}#pbtitle{font-size:2.2rem;font-variant-numeric:tabular-nums}#pbdetail{font-size:1.3rem;font-variant-numeric:tabular-nums}
 @media(max-width:540px){#map{height:250px}main{padding:8px}}
 </style></head><body>
 <header><strong>PT2VHF SAT TOOL <span id="version"></span></strong><span id="cat" class="chip">CAT</span><span id="rot" class="chip">ROTOR</span><span class="muted" id="mode">Painel Web</span><span id="time">—</span></header>
-<main><section class="card"><h2>Satélite selecionado</h2><div class="data" id="satellite">Aguardando aplicação</div><div class="muted" id="catalog">—</div></section>
+<main><section id="passbanner" aria-live="polite"><div id="pbtitle"></div><div id="pbdetail"></div></section><section class="card"><h2>Satélite selecionado</h2><div class="data" id="satellite">Aguardando aplicação</div><div class="muted" id="catalog">—</div></section>
 <section class="card" id="displaycard"><h2>Display do rádio</h2><img id="display" alt="Display do rádio"></section>
 <section class="cards"><div class="card"><h2>RX / DOWNLINK</h2><div class="data" id="rx">—</div></div><div class="card"><h2>TX / UPLINK</h2><div class="data" id="tx">—</div></div><div class="card"><h2>Próxima passagem</h2><div class="data" id="nextpass">—</div></div>
 <div class="card"><h2>Rotor</h2><div id="rotorpos">—</div><div class="muted" id="rotortarget">—</div><div class="muted" id="rotorstate">—</div></div></section>
@@ -98,6 +100,7 @@ keys.forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"—
 function render(s){previous=s;value("version","v"+(s.version||""));value("time",s.utc);
 value("satellite",s.satellite);value("catalog",String(s.catalog_count||0)+" satélites OMM/TLE");
 value("rx",s.rx);value("tx",s.tx);value("nextpass",s.nextpass);value("visibility",s.visibility);value("catdetail",s.cat_detail);
+const pb=s.pass_banner||{};el("passbanner").classList.toggle("on",!!pb.in_pass);if(pb.in_pass){el("passbanner").style.background=pb.color||"#5ae1a6";value("pbtitle",pb.title);value("pbdetail",pb.detail)}
 chip("cat","CAT "+(s.cat_state||"desconectado"),s.cat_state==="conectado"?"ok":s.cat_state==="degradado"?"warn":"");
 const r=s.rotor||{};if(r.enabled){el("rot").style.display="";chip("rot","ROTOR "+(r.state||""),r.connected?"ok":"");value("rotorpos",r.position);value("rotortarget",r.target);value("rotorstate",r.status)}
 else{el("rot").style.display="none";value("rotorpos","—");value("rotortarget","Rotor desativado");value("rotorstate","")}

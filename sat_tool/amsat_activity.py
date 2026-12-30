@@ -75,8 +75,11 @@ class Activity:
         self.updated: Optional[float] = None
         self.fetched = fetched
         self.has_30_days = False
+        self.entries: list = []      # v1.11.0: uma entrada por satélite+modo (status das últimas 24 h)
+        self.stale = False
         if not isinstance(doc, dict):
             return
+        self.stale = bool(doc.get("stale"))
         self.updated = parse_time(doc.get("updated"))
         try:
             self.has_30_days = int(doc.get("hours_long") or 0) >= 720
@@ -87,6 +90,7 @@ class Activity:
                 continue
             norad = sat.get("norad")
             when = parse_time(sat.get("active30"))
+            self.entries.append(_entry(sat))
             if isinstance(norad, int) and not isinstance(norad, bool) and norad > 0:
                 self.listed_norad.add(norad)
                 if when is not None:
@@ -126,6 +130,127 @@ class Activity:
         """Quantos satélites (NORAD ou nome) têm relato Heard/Crew Active em 30 dias."""
         now = time.time() if now is None else now
         return sum(1 for v in list(self.by_norad.values()) + list(self.by_key.values()) if now - v <= WINDOW_S)
+
+
+    # v1.11.0: status AMSAT das últimas 24 h, como no SAT Tool Android (v0.6.0) ---------------------------------
+    def entries_for(self, norad, name: str = "") -> list:
+        """Entradas (modos) de um satélite: pelo NORAD; sem NORAD na AMSAT, pelo nome normalizado."""
+        try:
+            norad = int(norad)
+        except (TypeError, ValueError):
+            norad = 0
+        by_id = [e for e in self.entries if e["norad"] == norad]
+        if by_id:
+            return by_id
+        keys = tle_keys(name)
+        return [e for e in self.entries if not e["norad"] and any(k in keys for k in e["keys"])]
+
+    def fresh(self, now: Optional[float] = None) -> bool:
+        """Dado com até 6 h (o filtro de não ouvidos só vale com dado recente)."""
+        now = time.time() if now is None else now
+        return self.updated is not None and now - self.updated <= 6 * 3600 and not self.stale
+
+
+HEARD, TELEMETRY, NOT_HEARD, CREW = "Heard", "Telemetry Only", "Not Heard", "Crew Active"
+STATUS_LABELS = {HEARD: "Ouvido", TELEMETRY: "Só telemetria", NOT_HEARD: "Não ouvido", CREW: "Tripulação ativa",
+                 None: "Sem relatos"}
+STATUS_COLORS = {HEARD: "#5ae1a6", TELEMETRY: "#f2c94c", NOT_HEARD: "#ff6b6b", CREW: "#64b5f6", None: "#9aa9b5"}
+_PRIORITY = [CREW, HEARD, TELEMETRY, NOT_HEARD]
+REPORT_URL = "https://status.amsat.org/api/v1/reports.php"
+
+
+def _entry(sat: dict) -> dict:
+    status = sat.get("status") if sat.get("status") in _PRIORITY else None
+    norad = sat.get("norad") if isinstance(sat.get("norad"), int) and not isinstance(sat.get("norad"), bool) else 0
+    counts = sat.get("counts") if isinstance(sat.get("counts"), dict) else {}
+    keys = [k for k in (sat.get("keys") or []) if isinstance(k, str) and k]
+    keys.append(key(str(sat.get("name", "")).split("_")[0]))
+    return {"name": str(sat.get("name", "")), "display": str(sat.get("display") or sat.get("name", "")),
+            "norad": norad, "keys": keys, "mode": str(sat.get("mode", "")), "status": status,
+            "last": parse_time(sat.get("last")), "counts": {k: v for k, v in counts.items() if isinstance(v, int)}}
+
+
+def _mode_matches(amsat_mode: str, tx_text: str) -> bool:
+    m, t = amsat_mode.lower(), tx_text.lower()
+    if m == "crew":
+        return False
+    if "sstv" in m:
+        return "sstv" in t
+    if "ssdv" in m:
+        return "ssdv" in t
+    if "digi" in m or "aprs" in m:
+        return bool(re.search(r"aprs|digi|packet|afsk", t))
+    if "datv" in m or "dvb" in m:
+        return bool(re.search(r"datv|dvb", t))
+    if m == "fm":
+        return bool(re.search(r"\bfm\b|repeater|repetidor|voice|voz", t)) and "sstv" not in t
+    if "/" in m:
+        return bool(re.search(r"linear|transponder|ssb|usb|lsb|cw", t))
+    if "tlm" in m or "telemetry" in m:
+        return bool(re.search(r"telemetry|beacon|tlm", t))
+    return m in t
+
+
+def badge(entries: list, tx_text: str = "") -> Optional[dict]:
+    """Status mostrado para um satélite: o do modo que casa com o transmissor escolhido, se tiver relato;
+    senão o melhor entre os modos. None quando a AMSAT não lista o satélite."""
+    if not entries:
+        return None
+    matched = [e for e in entries if _mode_matches(e["mode"], tx_text)] if tx_text else []
+    pool = [e for e in matched if e["status"]] or [e for e in entries if e["status"]]
+    if not pool:
+        first = (matched or entries)[0]
+        return {"status": None, "last": None, "entry": first}
+    best = min(pool, key=lambda e: (_PRIORITY.index(e["status"]), -(e["last"] or 0)))
+    return {"status": best["status"], "last": best["last"], "entry": best}
+
+
+def only_not_heard(entries: list) -> bool:
+    """Todos os modos com relato nas 24 h só tiveram "Not Heard" (opção de esconder/silenciar)."""
+    reported = [e for e in entries if e["status"]]
+    return bool(reported) and all(e["status"] == NOT_HEARD and all(k == NOT_HEARD for k in e["counts"])
+                                  for e in reported)
+
+
+def hours_text(when: Optional[float], now: Optional[float] = None) -> str:
+    """'há 5 min', 'há 2 h', 'há 1 d'."""
+    if when is None:
+        return ""
+    now = time.time() if now is None else now
+    s = max(0.0, now - when)
+    if s < 3600:
+        return f"há {max(1, int(s // 60))} min"
+    if s < 86400:
+        return f"há {int(s // 3600)} h"
+    return f"há {int(s // 86400)} d"
+
+
+def report_json(name: str, status: str, callsign: str, grid: str, when: datetime) -> dict:
+    """Corpo do relato à AMSAT (POST /reports.php). Só enviar depois do clique do operador em Enviar."""
+    if status not in _PRIORITY:
+        raise ValueError("status AMSAT inválido")
+    call = str(callsign or "").strip().upper()
+    if len(call) < 3:
+        raise ValueError("indicativo inválido")
+    when = when.astimezone(timezone.utc).replace(microsecond=0)
+    return {"name": name, "report": status, "callsign": call, "grid_square": str(grid or "").strip().upper()[:6],
+            "observation_time": when.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+def submit_report(body: dict, session=None, timeout: float = 20.0) -> tuple:
+    """Envia o relato direto à AMSAT. Devolve (ok, mensagem)."""
+    http = session or requests
+    try:
+        resp = http.post(REPORT_URL, json=body, timeout=timeout,
+                         headers={**HEADERS, "Content-Type": "application/json"})
+    except Exception as exc:
+        return False, str(exc) or exc.__class__.__name__
+    text = resp.text or ""
+    if 200 <= resp.status_code < 300:
+        return True, ("Relato corrigido (mesmo quarto de hora)" if '"correction":true' in text.replace(" ", "")
+                      else "Relato enviado à AMSAT")
+    m = re.search(r'"message"\s*:\s*"((?:[^"\\]|\\.)*)"', text)
+    return False, (m.group(1) if m else f"HTTP {resp.status_code}")
 
 
 def age_text(when: Optional[float], now: Optional[float] = None) -> str:

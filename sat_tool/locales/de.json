@@ -559,5 +559,18 @@
 "Alle Betriebsarten",
 "Satelliten dieser Betriebsarten markieren",
 "Markiert alle mit dem aktuellen Filter angezeigten Satelliten für die Verfolgung",
-"Daten"
+"Daten",
+"Nicht gehörte Satelliten ausblenden (AMSAT)",
+"Entfernt Satelliten aus der Vorhersage und stellt ihren Alarm stumm, wenn alle AMSAT-Berichte der letzten 24 h \"Nicht gehört\" lauten. Ohne Berichte oder bei AMSAT-Daten älter als 6 h wird nichts ausgeblendet.",
+"QSO-Log",
+"Erfasst das QSO dieses Überflugs; exportiert ADIF (LoTW) und lädt zu QRZ.com hoch",
+"An AMSAT melden",
+"Teilen Sie AMSAT mit, ob Sie den Satelliten gehört haben (status.amsat.org); gesendet wird erst nach Klick auf Senden",
+"AMSAT 24 h: —",
+"● Aufnehmen",
+"Nimmt den Empfängerton jetzt als WAV auf (und das Video, falls angehakt), bis Sie stoppen",
+"Video (MP4)",
+"Zusammen mit dem Ton wird ein MP4 mit Wasserfall und Überflugdaten (Satellit, Elevation, Frequenz, Zeit bis LOS) aufgenommen, bereit für WhatsApp",
+"Aufnahmen…",
+"Aufnahmen abspielen, umbenennen, löschen, speichern unter und teilen"
 ]

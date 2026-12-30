@@ -96,6 +96,9 @@ def run_self_test(report_path: str, expected_qt: str = "") -> int:
         if len(rows) < 21 or rows[0][:7] != "1111111":
             raise RuntimeError("QR Code do PT2VHF Support não foi gerado")
         result["checks"].append("support_ed25519_qr")
+        # v1.11.0: gravador do SDR — M4A (AAC) e MP4 (vídeo + AAC) pelo FFmpeg do Qt Multimedia empacotado.
+        if QT_BINDING == "PySide6":
+            result["versions"]["video_codec"] = _selftest_media(result)
         result["status"] = "passed"
     except BaseException:
         result["error"] = traceback.format_exc()
@@ -120,3 +123,44 @@ def run_self_test(report_path: str, expected_qt: str = "") -> int:
         traceback.print_exc()
         return 2
     return 0 if result["status"] == "passed" else 1
+
+
+def _selftest_media(result) -> str:
+    import tempfile
+    import time
+    import numpy as np
+    from PySide6.QtGui import QColor, QImage
+    from PySide6.QtWidgets import QApplication
+    from sat_tool import media_export, video_frame
+    if not media_export.available():
+        raise RuntimeError("Qt Multimedia sem QAudioBufferInput/QVideoFrameInput (Qt >= 6.8)")
+    app = QApplication.instance() or QApplication([])
+    folder = Path(tempfile.mkdtemp(prefix="pt2vhf-media-"))
+    tone = (6000 * np.sin(2 * np.pi * 700 * np.arange(media_export.CHUNK_FRAMES) / 48000)).astype("<i2").tobytes()
+    enc = media_export.Encoder(folder / "a.m4a", video=False)
+    enc.start()
+    for _ in range(20):
+        enc.push_audio(tone)
+    enc.stop()
+    err = media_export.wait(enc, 30000)
+    if err or (folder / "a.m4a").stat().st_size < 1000:
+        raise RuntimeError("M4A não gerado: %s" % err)
+    result["checks"].append("m4a_aac")
+    enc = media_export.Encoder(folder / "v.mp4", video=True)
+    enc.start()
+    for i in range(15):
+        wf = QImage(320, 90, QImage.Format.Format_RGB32)
+        wf.fill(QColor(10, 30 + i * 8, 90))
+        enc.push_audio(tone)
+        enc.push_frame(video_frame.compose(wf, {"satellite": "SELFTEST", "rx_hz": 145800000}))
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 0.1:
+            app.processEvents()
+    enc.stop()
+    err = media_export.wait(enc, 60000)
+    path = folder / "v.mp4"
+    if err or not path.exists() or path.stat().st_size < 2000:
+        raise RuntimeError("MP4 não gerado: %s" % err)
+    codec = media_export.video_codec(path) or "?"
+    result["checks"].append("mp4_video:%s" % codec)
+    return codec
