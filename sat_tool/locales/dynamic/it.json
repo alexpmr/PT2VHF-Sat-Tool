@@ -969,5 +969,6 @@
 "AMSAT 24 h",
 "{} nascosti: solo \"Non ascoltato\" ad AMSAT in 24 h.",
 "Visibile a occhio nudo: satellite illuminato dal Sole con il cielo buio alla stazione",
-"Porta della radio persa (cavo USB o radio spenta): apparati scollegati."
+"Porta della radio persa (cavo USB o radio spenta): apparati scollegati.",
+"{} {} MHz fuori dalle bande del {}: non inviato alla radio."
 ]

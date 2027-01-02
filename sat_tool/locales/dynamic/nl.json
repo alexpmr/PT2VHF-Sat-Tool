@@ -969,5 +969,6 @@
 "AMSAT 24 u",
 "{} verborgen: alleen \"Niet gehoord\" aan AMSAT in 24 u.",
 "Met het blote oog zichtbaar: satelliet door de zon verlicht bij een donkere hemel op het station",
-"Poort van de radio verloren (USB-kabel of radio uit): apparatuur losgekoppeld."
+"Poort van de radio verloren (USB-kabel of radio uit): apparatuur losgekoppeld.",
+"{} {} MHz buiten de banden van de {}: niet naar de radio gestuurd."
 ]

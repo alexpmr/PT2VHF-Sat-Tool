@@ -1,4 +1,4 @@
-## Próxima versão — retorno do PY2LGR no IC-9700 (02/01/2027)
+## v1.11.3 (02/01/2027) — retorno do PY2LGR no IC-9700
 
 Relato do operador: "PY2LGR sugeriu aumentar uma casa decimal pois o ic-9700 mostra uma a mais. Indicou um erro. Ao
 mudar de satélite, ele não atualiza a mudança de frequência com dopler ao vivo no rádio." (vídeos com JO-97, AO-27, AO-7)
@@ -14,6 +14,10 @@ mudar de satélite, ele não atualiza a mudança de frequência com dopler ao vi
   437,777 MHz, com a MAIN já em UHF. Ele também confirmou que invertendo as bandas no rádio volta a sincronizar.
 - [x] **Porta perdida**: no mesmo log, com o cabo/rádio desligado, "WriteFile failed" a cada passo, sem fim. Agora três
   falhas seguidas da porta desconectam os equipamentos e avisam (o NG do rádio não conta).
+- [x] **Fora da faixa** (áudio do PY2LGR): no SO-50 "V FM RX Only" o programa mandava ~149,023 MHz, e o IC-9700 vai até
+  148 MHz. Agora a frequência fora das faixas do IC-9700 não é enviada (aviso uma vez por faixa) e a troca MAIN/SUB
+  é desfeita se o rádio recusar de novo, para não inverter a cada passo.
+- Publicação autorizada pelo operador em 02/01/2027: "quando quiser, pode atualizar..".
 - [ ] PY2LGR conferir no rádio a troca U/V ↔ V/U (log CI-V com "07 B0") e o FTX-1.
 
 ## v1.11.2 (02/01/2027) — tudo do rádio em Configurações → Rádio

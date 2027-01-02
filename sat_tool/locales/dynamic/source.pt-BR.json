@@ -969,5 +969,6 @@
 "AMSAT 24 h",
 "{} escondidas: só \"Não ouvido\" à AMSAT em 24 h.",
 "Visível a olho nu: satélite iluminado pelo Sol com o céu escuro na estação",
-"Porta do rádio perdida (cabo USB ou rádio desligado): equipamentos desconectados."
+"Porta do rádio perdida (cabo USB ou rádio desligado): equipamentos desconectados.",
+"{} {} MHz fora das faixas do {}: não enviado ao rádio."
 ]

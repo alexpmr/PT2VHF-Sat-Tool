@@ -969,5 +969,6 @@
 "AMSAT 24 h",
 "{} hidden: only \"Not heard\" to AMSAT in 24 h.",
 "Visible to the naked eye: satellite lit by the Sun with a dark sky at the station",
-"Radio port lost (USB cable or radio off): equipment disconnected."
+"Radio port lost (USB cable or radio off): equipment disconnected.",
+"{} {} MHz outside the {} bands: not sent to the radio."
 ]

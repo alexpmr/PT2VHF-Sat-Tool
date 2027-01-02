@@ -969,5 +969,6 @@
 "AMSAT 24 h",
 "{} ausgeblendet: nur \"Nicht gehört\" an AMSAT in 24 h.",
 "Mit bloßem Auge sichtbar: Satellit von der Sonne beleuchtet bei dunklem Himmel an der Station",
-"Port des Funkgeräts verloren (USB-Kabel oder Gerät aus): Geräte getrennt."
+"Port des Funkgeräts verloren (USB-Kabel oder Gerät aus): Geräte getrennt.",
+"{} {} MHz außerhalb der Bänder des {}: nicht an das Funkgerät gesendet."
 ]

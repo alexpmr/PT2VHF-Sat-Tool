@@ -74,3 +74,35 @@ def test_lost_serial_port_disconnects_equipment_after_three_errors():
     assert not calls
     fail("WriteFile failed (PermissionError(13, 'The device does not recognize the command.', None, 22))")
     assert calls[0] == "off" and "Porta do rádio perdida" in calls[1]
+
+
+def test_frequency_outside_ic9700_bands_is_not_sent_and_bands_are_not_swapped():
+    """SO-50 "V FM RX Only" mandava ~149,023 MHz; o IC-9700 vai só até 148 MHz (relato do PY2LGR)."""
+    import pytest
+    bus = BandLockedCiv()
+    rig = rigs.Icom(address=rigs.ICOM_ADDRESSES["IC-9700"], model="IC-9700")
+    rig.connect("COM9", 38400, serial_factory=lambda: bus)
+    rig.use_same_rig(True)
+    assert not rig.supports(149_023_000) and rig.supports(145_850_000) and rig.supports(436_795_000)
+    before = len(bus.written)
+    with pytest.raises(ValueError):
+        rig.set_rx(149_023_000, "FM")
+    assert not any(f[4] in (0x05, 0x06) or (f[4] == 0x07 and f[5:-1] == b"\xB0") for f in bus.written[before:])
+
+
+def test_swap_is_undone_when_the_retry_is_also_refused():
+    class Stubborn(BandLockedCiv):
+        def write(self, frame):
+            if frame[2] == self.address and frame[4] == 0x05 and rigs.parse_civ_frequency(frame[5:-1]) == 437_000_000:
+                self.written.append(bytes(frame))
+                self.out += bytes(frame) + bytes([0xFE, 0xFE, 0xE0, self.address, 0xFA, 0xFD])
+                return
+            super().write(frame)
+    import pytest
+    bus = Stubborn()
+    rig = rigs.Icom(address=rigs.ICOM_ADDRESSES["IC-9700"], model="IC-9700")
+    rig.connect("COM9", 38400, serial_factory=lambda: bus)
+    rig.use_same_rig(True)
+    with pytest.raises(RuntimeError):
+        rig.set_rx(437_000_000, "FM")
+    assert bus.bands["MAIN"][0] == 435_117_000 and bus.bands["SUB"][0] == 145_862_000   # voltou como estava
