@@ -132,3 +132,50 @@ def test_ftx1_alone_tunes_main_only():
     rig.connect("COM8", 38400, serial_factory=lambda: radio)
     assert rig.set_tx(145_900_000, "FM")
     assert radio.fa == 145_900_000 and radio.fb == 0 and "FT1;" not in radio.sent
+
+
+def test_android_notice_after_welcome_links_the_site_and_can_be_turned_off():
+    """v1.11.1 (pedido 02/01/2027): aviso ao entrar de que existe a versão Android, com download em www.pt2vhf.com/sat."""
+    import os, subprocess, sys, textwrap
+    source = textwrap.dedent(r'''
+        import tempfile, time
+        from pathlib import Path
+        from sat_tool import app as gui
+        from sat_tool.config import Config
+        class FakeWeb(gui.QWidget):
+            def setHtml(self,*a,**k):pass
+            def page(self):return self
+            def runJavaScript(self,*a,**k):pass
+            def reload(self):pass
+        gui.QWebEngineView=FakeWeb
+        gui.load_orbits=lambda d:[]
+        gui.MainWindow.background=lambda self,key,fn:None
+        gui.MainWindow.check_for_updates=lambda self:None
+        opened=[]
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl=staticmethod(lambda u: opened.append(u.toString()) or True)
+        assert gui.ANDROID_DOWNLOAD_URL.startswith('https://www.pt2vhf.com/sat')
+        with tempfile.TemporaryDirectory() as d:
+            gui.Config=lambda:Config(Path(d))
+            app=gui.QApplication([])
+            w=gui.MainWindow(); w.resize(1000,700); w.show(); app.processEvents()
+            ov=w.show_official_site_notice()
+            ov.findChild(gui.QPushButton,'welcomeClose').click()
+            end=time.monotonic()+3
+            while getattr(w,'android_overlay',None) is None and time.monotonic()<end:
+                app.processEvents(); time.sleep(0.05)
+            a=w.android_overlay
+            assert a is not None and a.isVisible() and not a.isWindow() and a.geometry()==w.rect()
+            assert 'www.pt2vhf.com/sat' in a.findChild(gui.QLabel,'androidLink').text()
+            a.findChild(gui.QPushButton,'androidDownload').click(); app.processEvents()
+            assert opened==[gui.ANDROID_DOWNLOAD_URL] and w.android_overlay is None
+            assert not w.config.values.get('android_notice_hidden')
+            b=w.show_android_notice()
+            b.findChild(gui.QCheckBox,'androidNever').setChecked(True)
+            b.findChild(gui.QPushButton,'androidClose').click(); app.processEvents()
+            assert w.config.values.get('android_notice_hidden') is True
+            assert w.show_android_notice() is None           # desligado: não aparece mais
+    ''')
+    r = subprocess.run([sys.executable, "-c", source], capture_output=True, text=True, timeout=120,
+                       env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "LANG": "pt_BR.UTF-8"})
+    assert r.returncode == 0, r.stdout + r.stderr

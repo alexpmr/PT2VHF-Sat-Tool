@@ -574,5 +574,9 @@
 "録音一覧…",
 "録音の再生、名前の変更、削除、名前を付けて保存、共有",
 "ICOM IC-9700（サテライトモード：SUB = RX、MAIN = TX、CI-V A2h）",
-"Yaesu FTX-1 Field/Optima（RX は MAIN、TX は SUB、CAT-1 8N2）"
+"Yaesu FTX-1 Field/Optima（RX は MAIN、TX は SUB、CAT-1 8N2）",
+"SAT Tool は Android 版もあります",
+"PT2VHF Sat Tool には Android スマートフォン・タブレット版があり、パス予報、ドップラー、ローテーター、RTL-SDR 受信機を使えます。公式サイトから無料でダウンロードできます。",
+"今後表示しない",
+"Android 版をダウンロード"
 ]

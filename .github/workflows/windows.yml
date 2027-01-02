@@ -635,7 +635,7 @@ jobs:
       - name: Atualizar instaladores, contadores e OTA
         run: |
           python3 scripts/publish_sat_to_site.py --version 1.11.1 --release-dir release --site-dir site \
-            --notes 'v1.11.1: controle de CAT do ICOM IC-9700 (entrada própria, modo satélite com SUB no RX e MAIN no TX, modo do rádio só quando muda) e do Yaesu FTX-1 Field/Optima (RX na MAIN, TX na SUB, sem SPLIT), com a colaboração do PY2LGR. Ainda sem teste em rádio real: relatos são bem-vindos. Inclui tudo da v1.11.0. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
+            --notes 'v1.11.1: controle de CAT do ICOM IC-9700 (entrada própria, modo satélite com SUB no RX e MAIN no TX, modo do rádio só quando muda) e do Yaesu FTX-1 Field/Optima (RX na MAIN, TX na SUB, sem SPLIT), com a colaboração do PY2LGR. Ainda sem teste em rádio real: relatos são bem-vindos. Aviso ao abrir de que o SAT Tool também tem versão para Android, com download em www.pt2vhf.com/sat. Inclui tudo da v1.11.0. Windows 10/11 x64, Linux x64 (.tar.gz e .deb) e macOS ARM64.'
       - name: Commit e push no site (Hostinger)
         working-directory: site
         run: |

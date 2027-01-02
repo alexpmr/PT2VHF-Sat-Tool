@@ -574,5 +574,9 @@
 "录音…",
 "播放、重命名、删除、另存为和分享录音",
 "ICOM IC-9700（卫星模式：SUB = 接收，MAIN = 发射；CI-V A2h）",
-"Yaesu FTX-1 Field/Optima（MAIN 接收，SUB 发射，CAT-1 8N2）"
+"Yaesu FTX-1 Field/Optima（MAIN 接收，SUB 发射，CAT-1 8N2）",
+"SAT Tool 也有 Android 版",
+"PT2VHF Sat Tool 提供 Android 手机和平板版本，包含过境预报、多普勒、旋转器和 RTL-SDR 接收机。可从官方网站免费下载。",
+"不再显示",
+"下载 Android 版"
 ]

@@ -1,4 +1,4 @@
-## v1.11.1 (02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1
+## v1.11.1 (02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1, aviso da versão Android
 
 Pedido do operador em 02/01/2027: "versão pc, inclua controle de cat para o ic-9700 e FTX1.. colaboração do PY2LGR
 que irá testar". Versão nova pedida no mesmo dia: "para todos, todas as plataformas".
@@ -15,7 +15,11 @@ que irá testar". Versão nova pedida no mesmo dia: "para todos, todas as plataf
   Doppler do uplink para (relato no Hamlib, issue 1972). Não há full duplex: nada é mudado durante o câmbio (TX;).
   Ao conectar, a MAIN sai do modo memória (VM000). Ao desconectar, o TX volta à MAIN (FT0). Sem PTT. O ID devolvido
   pelo rádio vai para o log.
-- Testes: tests/test_v1111_ic9700_ftx1.py (simuladores do barramento CI-V e do CAT texto). Textos nos 10 idiomas.
+- [x] **Aviso da versão Android ao entrar** (pedido de 02/01/2027: "adicione um popup ao entrar, informando que temos
+  uma versão android, com download em www.pt2vhf.com/sat"): cartão dentro da janela logo depois da abertura
+  (`show_android_notice`), com o link https://www.pt2vhf.com/sat#android, o botão **Baixar para Android** e
+  **Não mostrar de novo** (config `android_notice_hidden`).
+- Testes: tests/test_v1111_ic9700_ftx1.py (simuladores do barramento CI-V e do CAT texto; aviso Android). Textos nos 10 idiomas.
 - [ ] **Teste em hardware pelo PY2LGR**: IC-9700 (FM SO-50/AO-91 e SSB RS-44/IO-117, conferir modo satélite, SUB/MAIN
   e que o filtro não muda a cada passo) e FTX-1 (conferir o ID no log, FT1/MD1 na SUB, se a SUB aceita FB e MD1 fora do
   TX e se o TX sai na SUB sem ligar o SPLIT). Comandos do FTX-1 conferidos no CAT Operation Reference Manual da

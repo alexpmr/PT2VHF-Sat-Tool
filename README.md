@@ -48,7 +48,7 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
 
 **Escopo do painel Web v1.11.0:** satélite, frequências, display do rádio (mesmo modelo da janela), rotor, CAT, telemetria orbital e APRS decodificado, mapa vetorial offline e passagens, atualizados a cada 1,5 s. Só aparelhos da rede privada (IP público é recusado); **Renovar chave** derruba links e sessões antigos; diagnóstico mostra último acesso remoto e navegador remoto ativo. No modo só deste computador, o painel recusa pedidos que cheguem com outro endereço (proteção contra DNS rebinding). O desktop deve permanecer aberto. O HTTP na LAN não é criptografado; não divulgue a URL fora da rede.
 
-## Novidades v1.11.1 — CAT do ICOM IC-9700 e do Yaesu FTX-1
+## Novidades v1.11.1 — CAT do ICOM IC-9700 e do Yaesu FTX-1, aviso da versão Android
 
 - **ICOM IC-9700** com entrada própria em RX/TX (CI-V A2h). Mesmo rádio no RX e no TX: downlink na SUB e uplink na
   MAIN, com o modo satélite ligado pelo programa só se estiver desligado. O modo do rádio só é enviado quando muda
@@ -57,6 +57,8 @@ você pede, `ipwho.is` (localização aproximada pelo IP). Nenhum outro dado é 
   ou mais novo. RX na MAIN e TX na SUB (FT1), sem ligar o SPLIT do rádio (no FTX-1 ele trava a SUB em TX). Sem full
   duplex: nada muda durante o câmbio. O programa nunca aciona o PTT.
 - Colaboração do PY2LGR. Os dois rádios ainda não foram testados em hardware real: mande o log da aba LOGs / CAT.
+- **Aviso da versão Android** ao entrar, logo depois da abertura, com o link www.pt2vhf.com/sat e a opção
+  **Não mostrar de novo**.
 
 ## Novidades v1.11.0 — gravador do SDR (áudio e vídeo), elevação e tempo restante em destaque, recursos do Android
 
