@@ -573,14 +573,15 @@
 "Zusammen mit dem Ton wird ein MP4 mit Wasserfall und Überflugdaten (Satellit, Elevation, Frequenz, Zeit bis LOS) aufgenommen, bereit für WhatsApp",
 "Aufnahmen…",
 "Aufnahmen abspielen, umbenennen, löschen, speichern unter und teilen",
-"ICOM IC-9700 (Satellitenmodus: SUB = RX, MAIN = TX; CI-V A2h)",
+"ICOM IC-9700 (MAIN/SUB je nach Satellitenmodus; CI-V A2h)",
 "Yaesu FTX-1 Field/Optima (RX auf MAIN, TX auf SUB, CAT-1 8N2)",
 "SAT Tool auch für Android",
 "PT2VHF Sat Tool gibt es für Android-Handys und -Tablets, mit Überflügen, Doppler, Rotor und RTL-SDR-Empfänger. Kostenlos auf der offiziellen Website herunterladen.",
 "Nicht mehr anzeigen",
 "Für Android herunterladen",
-"IC-9700: USB-Port (CI-V A2h), Menü CI-V USB Baud Rate wie hier. Downlink auf SUB, Uplink auf MAIN, Satellitenmodus vom Programm eingeschaltet. Automatischer Doppler direkt darunter, ohne PTT.",
+"IC-9700: USB-Port (CI-V A2h), Menü CI-V USB Baud Rate wie hier. Das Programm schaltet den Satellitenmodus nicht ein und setzt das Gerät auf VFO. Ohne Satellitenmodus: Uplink auf MAIN, Downlink auf SUB. Mit Satellitenmodus: Downlink auf MAIN, Uplink auf SUB. Automatischer Doppler direkt darunter, ohne PTT.",
 "FTX-1: Port CAT-1 (Enhanced COM), 38400 bps und 2 Stoppbits (Werk), MAIN-Firmware 1.08 oder neuer. RX auf MAIN, TX auf SUB, ohne SPLIT. Automatischer Doppler direkt darunter, ohne PTT.",
 "WEITERE FUNKGERÄTE, GETRENNTES RX UND TX UND SDR-EMPFÄNGER",
-"SDR · Telemetrie"
+"SDR · Telemetrie",
+"Mitwirkende: PY2LGR (CAT-Tests am ICOM IC-9700 und Yaesu FTX-1)."
 ]

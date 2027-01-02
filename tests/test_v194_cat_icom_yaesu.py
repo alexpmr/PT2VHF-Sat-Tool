@@ -42,7 +42,7 @@ def test_icom_9700_same_rig_uses_sub_for_rx_main_for_tx_and_sat_mode():
     rig.use_same_rig(True)
     assert rig.set_rx(435_795_120, "FM") and rig.set_tx(145_850_340, "FM", same_rig_rx=True)
     assert bus.bands["SUB"] == [435_795_120, 0x05] and bus.bands["MAIN"] == [145_850_340, 0x05]
-    assert bus.sat and not any(f[4] == 0x0F for f in bus.written)       # sem split VFO A/B
+    assert not bus.sat and not any(f[4] == 0x0F for f in bus.written)   # sem split; IC-9700 sem modo satélite (02/01/2027)
     # SSB linear invertido: LSB no uplink, USB no downlink
     rig.set_rx(145_960_000, "USB"); rig.set_tx(435_640_000, "LSB", same_rig_rx=True)
     assert bus.bands["SUB"] == [145_960_000, 0x01] and bus.bands["MAIN"] == [435_640_000, 0x00]

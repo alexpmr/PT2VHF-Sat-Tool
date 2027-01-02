@@ -1,3 +1,14 @@
+## Próxima versão
+
+- [x] Pedido do operador em 02/01/2027: "9700, desligar entrar em sat automaticamente pois o app faz a correção.
+  colocar no modo vfo automaticamente assim que conectar e selecionar o sat" e "ao entrar no modo sat, o tx e rx ficam
+  invertidos...". O programa não liga mais o modo satélite do IC-9700 e manda 07 00 (VFO) nas duas bandas ao conectar
+  e a cada troca de satélite. Pelo manual CI-V, no modo satélite a MAIN é o downlink e a SUB o uplink (o programa
+  usava o contrário, daí a inversão); fora dele o TX sai na MAIN. O programa lê o 16 5A e segue o que está no rádio.
+  Sem modo satélite não há full duplex: durante o TX não se ouve a descida.
+- [x] Pedido do operador em 02/01/2027: "coloque como colaborador, PY2LGR". Linha "Colaboradores" na aba Sobre (10
+  idiomas) e seção Colaboradores em www.pt2vhf.com/sat. Sai no programa na próxima versão.
+
 ## v1.11.3 (02/01/2027) — retorno do PY2LGR no IC-9700
 
 Relato do operador: "PY2LGR sugeriu aumentar uma casa decimal pois o ic-9700 mostra uma a mais. Indicou um erro. Ao

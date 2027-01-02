@@ -573,14 +573,15 @@
 "音声と一緒に、ウォーターフォールとパス情報 (衛星、仰角、周波数、LOSまでの時間) を入れたMP4を録画し、WhatsAppでそのまま送れます",
 "録音一覧…",
 "録音の再生、名前の変更、削除、名前を付けて保存、共有",
-"ICOM IC-9700（サテライトモード：SUB = RX、MAIN = TX、CI-V A2h）",
+"ICOM IC-9700（サテライトモードに応じて MAIN/SUB、CI-V A2h）",
 "Yaesu FTX-1 Field/Optima（RX は MAIN、TX は SUB、CAT-1 8N2）",
 "SAT Tool は Android 版もあります",
 "PT2VHF Sat Tool には Android スマートフォン・タブレット版があり、パス予報、ドップラー、ローテーター、RTL-SDR 受信機を使えます。公式サイトから無料でダウンロードできます。",
 "今後表示しない",
 "Android 版をダウンロード",
-"IC-9700：USB ポート（CI-V A2h）、CI-V USB Baud Rate メニューはここと同じ値に。ダウンリンクは SUB、アップリンクは MAIN、サテライトモードはプログラムがオン。自動ドップラーはすぐ下で設定、PTT なし。",
+"IC-9700：USB ポート（CI-V A2h）、メニューの CI-V USB Baud Rate をここと同じに。プログラムはサテライトモードをオンにせず、無線機を VFO にします。サテライトモードなし：アップリンクは MAIN、ダウンリンクは SUB。サテライトモードあり：ダウンリンクは MAIN、アップリンクは SUB。自動ドップラーはすぐ下、PTT なし。",
 "FTX-1：CAT-1 ポート（Enhanced COM）、38400 bps・ストップビット 2（工場出荷時）、MAIN ファームウェア 1.08 以降。RX は MAIN、TX は SUB、SPLIT なし。自動ドップラーはすぐ下で設定、PTT なし。",
 "その他の無線機・RX/TX 別機・SDR 受信機",
-"SDR · テレメトリー"
+"SDR · テレメトリー",
+"協力者：PY2LGR（ICOM IC-9700 と Yaesu FTX-1 の CAT テスト）。"
 ]
