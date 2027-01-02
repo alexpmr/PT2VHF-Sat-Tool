@@ -59,6 +59,17 @@ from .core import (naked_eye_visible, Station, now_utc, make_satellite, position
                    ground_track_between, track_period_bounds)
 
 WELCOME_SECONDS = 10   # v1.7.2: tempo do banner de abertura na tela
+# v1.11.2: rádios escolhidos em Configurações → Rádio. TS-2000 usa o CAT da aba Operação (modo SAT); os outros usam
+# os drivers de rigs.py (mesmo rádio no RX e no TX) pelo painel SDR → Equipamentos.
+RADIO_MODELS = {"Kenwood": ["TS-2000"], "ICOM": ["IC-9700"], "Yaesu": ["FTX-1"]}
+RADIO_RIG_KEYS = {"IC-9700": "IC-9700", "FTX-1": "FTX-1"}
+RADIO_DEFAULT_BAUD = {"IC-9700": "115200", "FTX-1": "38400"}
+RADIO_MODEL_HINTS = {
+    "IC-9700": "IC-9700: porta USB (CI-V A2h), menu CI-V USB Baud Rate igual ao daqui. Downlink na SUB, uplink na MAIN, "
+               "modo satélite ligado pelo programa. Doppler automático logo abaixo, sem PTT.",
+    "FTX-1": "FTX-1: porta CAT-1 (Enhanced COM), 38400 bps e 2 stop bits (fábrica), firmware MAIN 1.08 ou mais novo. "
+             "RX na MAIN, TX na SUB, sem SPLIT. Doppler automático logo abaixo, sem PTT.",
+}
 ANDROID_DOWNLOAD_URL = 'https://www.pt2vhf.com/sat#android'   # v1.11.1: aviso da versão Android
 
 
@@ -989,7 +1000,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.ports=QComboBox();self.ports.setEditable(True)
         self.refresh_ports=QPushButton("↻ Portas")
         self.refresh_ports.clicked.connect(self.update_ports)
-        self.baud_combo=QComboBox();self.baud_combo.addItems(["4800","9600","19200","38400","57600"])
+        self.baud_combo=QComboBox();self.baud_combo.addItems(["4800","9600","19200","38400","57600","115200"])
         self.stops_combo=QComboBox();self.stops_combo.addItems(["1","2"])
         self.connection=QPushButton("Conectar")
         self.connection.clicked.connect(self.toggle_connection)
@@ -1219,8 +1230,12 @@ class MainWindow(RotorUiMixin, QMainWindow):
 
         radio_settings,rs=group("CONEXÃO CAT — RÁDIO")
         rr=QHBoxLayout()
-        self.radio_brand=QComboBox();self.radio_brand.addItem("Kenwood")
-        self.radio_model=QComboBox();self.radio_model.addItem("TS-2000")
+        # v1.11.2: IC-9700 e FTX-1 também aqui (na 1.11.1 só estavam no painel SDR → Equipamentos)
+        self.radio_brand=QComboBox();self.radio_brand.addItems(list(RADIO_MODELS))
+        self.radio_model=QComboBox()
+        self.radio_brand.currentTextChanged.connect(self.fill_radio_models)
+        self.radio_model.currentTextChanged.connect(self.radio_model_changed)
+        self.radio_model.addItems(RADIO_MODELS["Kenwood"])
         rr.addWidget(label("Fabricante"));rr.addWidget(self.radio_brand)
         rr.addWidget(label("Modelo"));rr.addWidget(self.radio_model)
         rr.addWidget(label("Porta COM"));rr.addWidget(self.ports,1)
@@ -1231,6 +1246,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
         cat_options.addWidget(label("Stop bits"));cat_options.addWidget(self.stops_combo)
         cat_options.addWidget(self.enable_sat,1)
         rs.addLayout(cat_options)
+        self.radio_model_hint=label("")
+        self.radio_model_hint.setWordWrap(True)
+        self.radio_model_hint.setStyleSheet("color:#ffd7a8;font-size:11px")
+        rs.addWidget(self.radio_model_hint)
         self.auto_cat=QCheckBox("Auto CAT contínuo · acompanhar Doppler a cada segundo")
         self.auto_cat.setToolTip("Acompanha o Doppler acima e abaixo do horizonte. Reprograma FA/FB quando a previsão muda ou diverge da leitura CAT. Sem PTT; exige SAT ON e crossband.")
         self.auto_cat.toggled.connect(self.change_auto_cat)
@@ -1402,6 +1421,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         adv.addWidget(label("Auto CAT acompanha o Doppler sempre, inclusive abaixo do horizonte, enquanto estiver habilitado e com CAT conectado. Requer SAT ON, efeméride recente e perfil crossband válido; nunca aciona PTT."))
         radio_l.addWidget(advanced)
         radio_l.addStretch(1)
+        self.radio_settings_layout=radio_l   # v1.11.2: recebe os outros rádios e o receptor SDR (init_sdr_dock)
         local_group,lg=group("IDIOMA E FORMATO DE FREQUÊNCIA")
         local_row=QHBoxLayout()
         local_row.addWidget(label("Idioma da aplicação"))
@@ -1505,9 +1525,20 @@ class MainWindow(RotorUiMixin, QMainWindow):
         dialog.activateWindow()
 
     def init_sdr_dock(self):
-        """v1.4.0: painel acoplável SDR · Equipamentos RX/TX · Telemetria."""
+        """v1.4.0: painel acoplável SDR · Telemetria (v1.11.2: equipamentos em Configurações → Rádio)."""
         from .sdr_panel import make_dock
         self.sdr_dock,self.sdr_panel=make_dock(self)
+        # v1.11.2 (pedido 02/01/2027: "deixe tudo relacionado a rádio na aba CAT rádio", "SDR podia ficar ali também"):
+        # outros rádios (RX/TX separados, IC-9700, FTX-1, FT-817, FT-847, ICOM, Kenwood, rigctld), DDE e ajustes do
+        # receptor SDR ficam em Configurações → Rádio. No painel de baixo fica só o uso na passagem.
+        layout=getattr(self,"radio_settings_layout",None)
+        page=getattr(self.sdr_panel,"equipment_page",None)
+        if layout is not None and page is not None:
+            from PySide6.QtWidgets import QGroupBox
+            box=QGroupBox("OUTROS RÁDIOS, RX E TX SEPARADOS E RECEPTOR SDR")
+            QVBoxLayout(box).addWidget(page)
+            layout.insertWidget(max(0,layout.count()-1),box)
+            self.radio_equipment_group=box
         self.addDockWidget(Qt.BottomDockWidgetArea,self.sdr_dock)
         self.sdr_dock.setVisible(bool(self.config.values.get("sdr_dock_visible",False)))
         # v1.6.0: altura menor por padrão e lembrada; flutuante também lembrado.
@@ -1569,7 +1600,17 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.lon.setText(str(c['lon']))
         self.altitude.setValue(float(c['altitude_m']))
         self.min_el.setValue(float(c['min_elevation']))
-        self.baud_combo.setCurrentText(str(c['baud']))
+        brand=str(c.get("radio_brand") or "Kenwood")
+        brand=brand if brand in RADIO_MODELS else "Kenwood"
+        self.radio_brand.blockSignals(True);self.radio_brand.setCurrentText(brand);self.radio_brand.blockSignals(False)
+        self.fill_radio_models(brand)
+        model=str(c.get("radio_model") or "")
+        if self.radio_model.findText(model)>=0:
+            self.radio_model.setCurrentText(model)
+        if self.radio_model.currentText() in RADIO_RIG_KEYS:
+            self.baud_combo.setCurrentText(str(c.get("ft817_baud") or RADIO_DEFAULT_BAUD[self.radio_model.currentText()]))
+        else:
+            self.baud_combo.setCurrentText(str(c['baud']))
         for name,w in self.station_modes.items():
             w.setChecked(name in c.get("radio_modes",["FM","SSB","CW"]))
         for name,w in self.station_bands.items():
@@ -2257,6 +2298,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
 
     def startup_cat_connect(self):
         """Autoconnect; only the configured Auto CAT opt-in can authorize tuning."""
+        if str(self.config.values.get("radio_model","")) in RADIO_RIG_KEYS:
+            return   # v1.11.2: IC-9700/FTX-1 não são TS-2000; conectar pelo botão de Configurações → Rádio
         if not self.radio.connected and self.config.values.get("port","").strip():
             self.request_cat_connection(startup=True)
 
@@ -2336,11 +2379,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
             if panel is not None:
                 panel._select(panel.rx_dev,c["rx_device"]);panel._select(panel.tx_dev,"FT-817")
                 panel.ft_port.setCurrentText(found.port);panel.ft_baud.setCurrentText(str(found.baud))
-                self.sdr_dock.setVisible(True)
                 panel.connect_rigs()
             QMessageBox.information(self,"Rádio encontrado",
                 f"Yaesu {found.model}/818 encontrado em {found.port} ({found.baud} bps, {found.detail}).\n\n"
-                "Ele foi configurado no painel SDR · Equipamentos RX/TX. Para o Doppler automático, marque "
+                "Ele foi configurado em Configurações → Rádio (outros rádios). Para o Doppler automático, marque "
                 "\"Doppler automático nos equipamentos\" (nunca aciona PTT).")
 
     def toggle_connection(self):
@@ -2350,6 +2392,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
         if self.cat_connecting or "cat-connect" in self.pending_jobs:
             return
         if not self.radio.connected:
+            model=self.radio_model.currentText() if hasattr(self,"radio_model") else ""
+            if model in RADIO_RIG_KEYS and self.ports.currentText().strip():
+                self.connect_external_radio(model,self.ports.currentText().strip())   # v1.11.2
+                return
             self.request_cat_connection(startup=False)
             return
         self.cat_tracking_armed=False
@@ -5237,10 +5283,60 @@ class MainWindow(RotorUiMixin, QMainWindow):
         self.config.values.update({"radio_modes":modes,"radio_bands":bands})
         self.config.save();self.refresh_tracked_table();self.filter_sats(self.search.text());self.refresh_passes()
 
+    def fill_radio_models(self,brand=None):
+        brand=brand or self.radio_brand.currentText()
+        current=self.radio_model.currentText()
+        self.radio_model.blockSignals(True)
+        self.radio_model.clear()
+        self.radio_model.addItems(RADIO_MODELS.get(brand,["TS-2000"]))
+        if self.radio_model.findText(current)>=0:
+            self.radio_model.setCurrentText(current)
+        self.radio_model.blockSignals(False)
+        self.radio_model_changed(self.radio_model.currentText())
+
+    def radio_model_changed(self,model):
+        hint=RADIO_MODEL_HINTS.get(model,"")
+        if hasattr(self,"radio_model_hint"):
+            self.radio_model_hint.setText(hint)
+            self.radio_model_hint.setVisible(bool(hint))
+        if model and model in RADIO_RIG_KEYS:   # velocidade de fábrica sugerida
+            self.baud_combo.setCurrentText(RADIO_DEFAULT_BAUD.get(model,self.baud_combo.currentText()))
+
+    def connect_external_radio(self,model,port):
+        """v1.11.2: IC-9700 / FTX-1 escolhidos em Configurações → Rádio. Usa os drivers do painel de equipamentos
+        (mesmo rádio no RX e no TX) e pede a autorização do Doppler automático, sem PTT."""
+        panel=getattr(self,"sdr_panel",None)
+        if panel is None:
+            QMessageBox.warning(self,"CAT",f"Painel de equipamentos indisponível para o {model}.");return
+        key=RADIO_RIG_KEYS[model]
+        baud=int(self.baud_combo.currentText())
+        self.config.values.update({"radio_brand":self.radio_brand.currentText(),"radio_model":model,"port":port,
+                                   "rx_device":key,"tx_device":key,"ft817_port":port,"ft817_baud":baud})
+        if model=="IC-9700":
+            self.config.values["icom_address"]=0xA2
+        self.config.save()
+        for combo,value in ((panel.rx_dev,key),(panel.tx_dev,key)):
+            panel._select(combo,value)
+        panel.ft_port.setCurrentText(port)
+        panel.ft_baud.setCurrentText(str(baud))
+        if model=="IC-9700":
+            panel._select(panel.icom_model,0xA2)
+        panel.connect_rigs()
+        rig=panel.rx_rig
+        if rig is None:
+            QMessageBox.warning(self,"CAT",f"{model} não respondeu em {port} {baud}.\n\n{panel.rig_status.text()}");return
+        self.radio_label.setText(f"CAT: {rig.name} em {port} {baud} · Doppler pelo painel de equipamentos")
+        self.log(f"{model} conectado pela aba Configurações → Rádio ({port} {baud})")
+        if not panel.rig_doppler.isChecked():
+            panel.rig_doppler.setChecked(True)   # pede a confirmação do operador
+
     def connect_from_settings(self):
         port=self.ports.currentText().strip()
         if not port:
             QMessageBox.warning(self,"Porta CAT","Selecione ou digite a porta COM.");return
+        model=self.radio_model.currentText()
+        if model in RADIO_RIG_KEYS:
+            self.connect_external_radio(model,port);return
         if self.radio.connected:
             QMessageBox.information(self,"CAT","Rádio já conectado; desconecte antes de alterar a porta.");return
         self.config.values.update({"radio_brand":"Kenwood","radio_model":"TS-2000","port":port})

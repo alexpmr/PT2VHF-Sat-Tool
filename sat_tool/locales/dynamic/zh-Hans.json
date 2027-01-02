@@ -525,7 +525,7 @@
 "代码 {}",
 "未找到",
 "建议:",
-"Windows 不允许打开 RTL-SDR：接口 0 可能未使用 WinUSB 驱动。请点击“准备 RTL-SDR”（RX/TX 设备）让程序安装驱动，或关闭正在使用该加密狗的其他程序（SDR#、SDR++、HDSDR）。",
+"Windows 不允许打开 RTL-SDR：接口 0 可能未使用 WinUSB 驱动。请点击“准备 RTL-SDR”（设置 → 电台）让程序安装驱动，或关闭正在使用该加密狗的其他程序（SDR#、SDR++、HDSDR）。",
 "没有 RTL-SDR 访问权限。请安装包内的 udev 规则（linux/rtl-sdr.rules 放到 /etc/udev/rules.d/）并屏蔽 dvb_usb_rtl28xxu 模块",
 "无法打开 RTL-SDR: {}",
 "未连接 RTL-SDR",

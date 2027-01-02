@@ -1,3 +1,17 @@
+## v1.11.2 (02/01/2027) — tudo do rádio em Configurações → Rádio
+
+Relato do operador depois da v1.11.1: "no pc, configurações, rádio, ainda só aparece kenwood ts2000"; "ficou confuso
+ajustar em 2 lugares. Deixe tudo relacionado a rádio, na aba cat rádio"; "acho que SDR podia ficar ali também..",
+"mesmo que só seja rx"; "gere novo pc com estes ajustes."
+
+- [x] Fabricante/Modelo em Configurações → Rádio com Kenwood TS-2000, ICOM IC-9700 e Yaesu FTX-1 (dica e velocidade
+  padrão por modelo: 115200 e 38400). Conectar/Testar ali usa o mesmo driver dos equipamentos RX/TX.
+- [x] A antiga aba "Equipamentos RX/TX" do painel SDR (outros rádios, RX e TX separados, DDE, receptor RTL-SDR só RX)
+  passou para a mesma página. O painel de baixo virou "SDR · Telemetria" (waterfall/recepção e telemetria).
+- [x] Configurações salvas continuam valendo (radio_brand/radio_model, rx_device/tx_device, ft817_port/ft817_baud).
+- Teste: tests/test_v1112_radio_settings.py. Textos nos 10 idiomas.
+- [ ] Teste em hardware pelo PY2LGR (IC-9700 e FTX-1), como na v1.11.1.
+
 ## v1.11.1 (02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1, aviso da versão Android
 
 Pedido do operador em 02/01/2027: "versão pc, inclua controle de cat para o ic-9700 e FTX1.. colaboração do PY2LGR
