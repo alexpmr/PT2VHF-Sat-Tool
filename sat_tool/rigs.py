@@ -21,7 +21,7 @@ RIG_MODELS = {
     "FT-847": "Yaesu FT-847 (modo SAT, CAT 5 bytes)",
     "YAESU": "Yaesu CAT texto (FT-991/991A, FTDX10, FTDX101, FT-710, FT-891)",
     "ICOM": "ICOM CI-V (IC-9700/910/9100/821 em MAIN/SUB; IC-746, IC-705, IC-7300…)",
-    "IC-9700": "ICOM IC-9700 (modo satélite: SUB = RX, MAIN = TX; CI-V A2h)",
+    "IC-9700": "ICOM IC-9700 (MAIN/SUB conforme o modo satélite; CI-V A2h)",
     "FTX-1": "Yaesu FTX-1 Field/Optima (RX na MAIN, TX na SUB, CAT-1 8N2)",
     "KENWOOD": "Kenwood CAT texto (TS-480, TS-590, TS-890, TS-990, TS-2000 sem SAT…)",
     "RIGCTLD": "Hamlib rigctld (IC-9700, IC-910, FT-847, SDR++/gqrx…)",
@@ -165,9 +165,12 @@ ICOM_ADDRESSES = {
 # v1.9.4: rádios com duas bandas (MAIN/SUB). RX e TX no mesmo rádio: SUB = RX (downlink), MAIN = TX (uplink),
 # como no modo satélite deles. O split VFO A/B não serve: não cruza 145/435 MHz nesses rádios.
 ICOM_DUAL_BAND = {"IC-9700", "IC-910", "IC-9100", "IC-820", "IC-821", "IC-970"}
-ICOM_SAT_MODE = {"IC-9700", "IC-910", "IC-9100"}
+# Aceitam ligar o modo satélite por CI-V (16 5A). O IC-9700 saiu da lista a pedido do operador (02/01/2027): o
+# programa já corrige o Doppler nas duas bandas; o rádio fica em VFO (07 00) ao conectar e ao trocar de satélite.
+ICOM_SAT_MODE = {"IC-910", "IC-9100"}
+ICOM_VFO_ON_CONNECT = {"IC-9700"}
 # v1.11.3 (PY2LGR): faixas do IC-9700; fora delas o rádio recusa e não adianta trocar MAIN/SUB
-ICOM_BAND_LIMITS = {"IC-9700": ((144_000_000, 148_000_000), (420_000_000, 450_000_000), (1_240_000_000, 1_300_000_000))}      # aceitam ligar o modo satélite por CI-V (16 5A)
+ICOM_BAND_LIMITS = {"IC-9700": ((144_000_000, 148_000_000), (420_000_000, 450_000_000), (1_240_000_000, 1_300_000_000))}
 
 
 def icom_model_for_address(address: int) -> str:
@@ -218,6 +221,7 @@ class Icom:
         self._buf = b""
         self._band_now = None      # v1.11.1: banda selecionada por último (07 D0/D1), chave do cache de modo
         self._modes: dict = {}     # v1.11.1: último modo enviado por banda (o 06 reinicia o filtro em alguns rádios)
+        self._sat_now = False      # IC-9700: modo satélite lido no rádio (16 5A) ao conectar e ao trocar de satélite
 
     @property
     def dual_band(self) -> bool:
@@ -255,6 +259,35 @@ class Icom:
         except Exception as exc:   # rádio sem o comando ou recusou: MAIN/SUB continua valendo
             self.log(f"ICOM {self.model}: modo satélite não ligado por CI-V ({exc})")
 
+    def vfo_mode(self):
+        """Tira o rádio da memória (07 00 = modo VFO), nas duas bandas quando for dual band. Recusa (NG) de uma
+        banda não impede a outra. O modo é reenviado depois, porque a memória pode ter outro."""
+        targets = (True, False) if self.dual_band else (None,)
+        for main in targets:
+            try:
+                if main is not None:
+                    self._band(main)
+                self._command(0x07, b"\x00")
+            except RuntimeError as exc:
+                self.log(f"ICOM {self.model}: modo VFO não aceito ({exc})")
+        self._modes = {}
+        if self.model in ICOM_VFO_ON_CONNECT:
+            # Manual CI-V do IC-9700: no modo satélite a MAIN é o downlink (RX) e a SUB o uplink (TX); fora dele o
+            # TX sai na MAIN. O programa não liga o modo satélite, mas respeita se o operador ligou no rádio.
+            self._sat_now = bool(self.sat_mode_on())
+            self.log(f"ICOM {self.model}: modo VFO; " + ("modo satélite ligado no rádio: RX na MAIN, TX na SUB"
+                                                          if self._sat_now else "sem modo satélite: TX na MAIN, RX na SUB"))
+        else:
+            self.log(f"ICOM {self.model}: modo VFO selecionado")
+
+    def _rx_on_main(self) -> bool:
+        return bool(self._sat_now) and self.model in ICOM_VFO_ON_CONNECT
+
+    def new_satellite(self):
+        """Chamado pelo painel quando o satélite muda: VFO de novo no IC-9700 (o operador pode ter ido à memória)."""
+        if self.model in ICOM_VFO_ON_CONNECT:
+            self.vfo_mode()
+
     @property
     def connected(self) -> bool:
         return self.ser is not None
@@ -270,6 +303,11 @@ class Icom:
         except Exception:
             self.disconnect()
             raise
+        if self.model in ICOM_VFO_ON_CONNECT:
+            try:
+                self.vfo_mode()
+            except Exception as exc:
+                self.log(f"ICOM {self.model}: não foi possível pôr em VFO ({exc})")
         self.name = f"ICOM {self.model or 'CI-V'} {self.address:02X}h"
         self.log(f"ICOM: conectado em {port} {baud} 8N1, endereço CI-V {self.address:02X}h")
 
@@ -285,7 +323,7 @@ class Icom:
             except Exception:
                 pass
         self.ser, self.split, self._buf = None, False, b""
-        self._band_now, self._modes, self._sat_tried = None, {}, False
+        self._band_now, self._modes, self._sat_tried, self._sat_now = None, {}, False, False
 
     def _frames(self, deadline):
         while time.monotonic() < deadline:
@@ -381,7 +419,7 @@ class Icom:
         if self.same_rig and self.dual_band:
             # Downlink na SUB: muda também durante o TX (full duplex, o Doppler do RX segue no câmbio)
             self._ensure_sat_mode()
-            self._band(main=False)
+            self._band(main=self._rx_on_main())
             self._set(hz, mode)
             return True
         if self.is_transmitting():
@@ -392,7 +430,7 @@ class Icom:
     def set_tx(self, hz: int, mode: str, same_rig_rx: bool = False):
         if (same_rig_rx or self.same_rig) and self.dual_band:
             self._ensure_sat_mode()
-            self._band(main=True)            # uplink na MAIN
+            self._band(main=not self._rx_on_main())   # uplink na MAIN (na SUB com o modo satélite do IC-9700)
             self._set(hz, mode)
             return True
         if self.is_transmitting():

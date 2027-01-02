@@ -32,18 +32,23 @@ def _connect_9700(bus):
     return rig
 
 
-def test_ic9700_turns_sat_mode_on_only_when_off_and_sends_mode_once():
+def test_ic9700_does_not_turn_sat_mode_on_goes_to_vfo_and_sends_mode_once():
+    """Pedido de 02/01/2027: o programa não liga mais o modo satélite do IC-9700; ao conectar, VFO (07 00)."""
     bus = SatCiv(sat=False)
     rig = _connect_9700(bus)
+    vfo = [f for f in bus.written if f[4] == 0x07 and f[5:-1] == b"\x00"]
+    assert len(vfo) == 2                                                   # MAIN e SUB
     for step in range(5):   # cinco passos de Doppler numa passagem FM
         assert rig.set_rx(435_795_000 + step * 100, "FM")
         assert rig.set_tx(145_850_000 - step * 30, "FM", same_rig_rx=True)
-    assert bus.sat and bus.bands["SUB"] == [435_795_400, 0x05] and bus.bands["MAIN"] == [145_849_880, 0x05]
-    sets = [f for f in bus.written if f[4] == 0x16 and f[5:-1] == b"\x5A\x01"]
-    assert len(sets) == 1
+    assert not bus.sat and bus.bands["SUB"] == [435_795_400, 0x05] and bus.bands["MAIN"] == [145_849_880, 0x05]
+    assert not [f for f in bus.written if f[4] == 0x16 and f[5:-1] == b"\x5A\x01"]
     assert len([f for f in bus.written if f[4] == 0x06]) == 2            # um por banda, não um por passo
-    assert len([f for f in bus.written if f[4] == 0x07]) == 10           # banda sempre escolhida antes do 05
+    assert len([f for f in bus.written if f[4] == 0x07 and f[5:-1] in (b"\xD0", b"\xD1")]) == 12
     assert not _ptt_frames(bus.written) and not any(f[4] == 0x0F for f in bus.written)
+    n = len(bus.written)
+    rig.new_satellite()                                                    # troca de satélite: VFO de novo
+    assert len([f for f in bus.written[n:] if f[4] == 0x07 and f[5:-1] == b"\x00"]) == 2
 
 
 def test_ic9700_already_in_sat_mode_is_left_alone_and_mode_change_is_sent():
@@ -52,7 +57,7 @@ def test_ic9700_already_in_sat_mode_is_left_alone_and_mode_change_is_sent():
     rig.set_rx(145_960_000, "USB"); rig.set_tx(435_640_000, "LSB", same_rig_rx=True)
     assert not any(f[4] == 0x16 and f[5:-1] == b"\x5A\x01" for f in bus.written)
     rig.set_rx(145_960_100, "CW")
-    assert bus.bands["SUB"] == [145_960_100, 0x03] and bus.bands["MAIN"] == [435_640_000, 0x00]
+    assert bus.bands["MAIN"] == [145_960_100, 0x03] and bus.bands["SUB"] == [435_640_000, 0x00]   # modo satélite: RX na MAIN
 
 
 def test_ic9700_and_ftx1_are_offered_in_the_equipment_list():
@@ -179,3 +184,12 @@ def test_android_notice_after_welcome_links_the_site_and_can_be_turned_off():
     r = subprocess.run([sys.executable, "-c", source], capture_output=True, text=True, timeout=120,
                        env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "LANG": "pt_BR.UTF-8"})
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_ic9700_with_sat_mode_on_in_the_radio_puts_rx_on_main_and_tx_on_sub():
+    """Manual CI-V do IC-9700: no modo satélite MAIN = downlink, SUB = uplink (relato do Alex: TX e RX invertidos)."""
+    bus = SatCiv(sat=True)
+    rig = _connect_9700(bus)
+    rig.set_rx(145_960_000, "USB"); rig.set_tx(435_640_000, "LSB", same_rig_rx=True)
+    assert bus.bands["MAIN"] == [145_960_000, 0x01] and bus.bands["SUB"] == [435_640_000, 0x00]
+    assert not any(f[4] == 0x16 and f[5:-1] == b"\x5A\x00" for f in bus.written)   # não desliga o que o operador ligou

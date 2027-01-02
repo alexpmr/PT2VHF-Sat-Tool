@@ -65,8 +65,9 @@ RADIO_MODELS = {"Kenwood": ["TS-2000"], "ICOM": ["IC-9700"], "Yaesu": ["FTX-1"]}
 RADIO_RIG_KEYS = {"IC-9700": "IC-9700", "FTX-1": "FTX-1"}
 RADIO_DEFAULT_BAUD = {"IC-9700": "115200", "FTX-1": "38400"}
 RADIO_MODEL_HINTS = {
-    "IC-9700": "IC-9700: porta USB (CI-V A2h), menu CI-V USB Baud Rate igual ao daqui. Downlink na SUB, uplink na MAIN, "
-               "modo satélite ligado pelo programa. Doppler automático logo abaixo, sem PTT.",
+    "IC-9700": "IC-9700: porta USB (CI-V A2h), menu CI-V USB Baud Rate igual ao daqui. O programa não liga o modo satélite "
+               "e põe o rádio em VFO. Sem modo satélite: uplink na MAIN, downlink na SUB. Com modo satélite: downlink na "
+               "MAIN, uplink na SUB. Doppler automático logo abaixo, sem PTT.",
     "FTX-1": "FTX-1: porta CAT-1 (Enhanced COM), 38400 bps e 2 stop bits (fábrica), firmware MAIN 1.08 ou mais novo. "
              "RX na MAIN, TX na SUB, sem SPLIT. Doppler automático logo abaixo, sem PTT.",
 }

@@ -1083,7 +1083,8 @@ class SdrPanel(QWidget):
             if hasattr(rig, "use_same_rig"):
                 rig.use_same_rig(same)
         if same and getattr(self.rx_rig, "dual_band", False):
-            msgs.append("RX na SUB, TX na MAIN")
+            msgs.append("RX na MAIN, TX na SUB" if getattr(self.rx_rig, "_rx_on_main", lambda: False)()
+                        else "RX na SUB, TX na MAIN")
         elif same and isinstance(self.rx_rig, rigs.FTX1):
             msgs.append("RX na MAIN, TX na SUB (FT1), sem SPLIT")
         elif same and isinstance(self.rx_rig, rigs.FT847):
@@ -1166,6 +1167,11 @@ class SdrPanel(QWidget):
         tx_mode = rigs.normalize_mode(snap["tx_mode"])
         if self.tx_rig and tx_hz and self.dispatch.due("tx", tx_hz, tx_mode):
             jobs.append(("tx", self.tx_rig, tx_hz, tx_mode))
+        norad = snap.get("norad")
+        if norad is not None and getattr(self, "_rig_norad", None) not in (None, norad):
+            self._rig_new_sat = True   # vale até o próximo envio ao rádio
+        self._rig_norad = norad
+        new_sat = getattr(self, "_rig_new_sat", False)
         kept = []
         for job in jobs:
             role, rig, hz = job[0], job[1], job[2]
@@ -1184,7 +1190,13 @@ class SdrPanel(QWidget):
         if not jobs:
             return
 
+        rigs_new_sat = [r for r in {id(r): r for r in (self.rx_rig, self.tx_rig) if r}.values()
+                        if new_sat and hasattr(r, "new_satellite")]
+        self._rig_new_sat = False
+
         def work():
+            for rig in rigs_new_sat:   # IC-9700: VFO de novo ao trocar de satélite
+                rig.new_satellite()
             done = []
             for role, rig, hz, mode in jobs:
                 ok = rig.set_rx(hz, mode) if role == "rx" else rig.set_tx(hz, mode, same_rig_rx=same)
