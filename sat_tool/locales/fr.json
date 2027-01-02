@@ -582,5 +582,6 @@
 "IC-9700 : port USB (CI-V A2h), menu CI-V USB Baud Rate identique à celui d’ici. Descente sur SUB, montée sur MAIN, mode satellite activé par le programme. Doppler automatique juste en dessous, sans PTT.",
 "FTX-1 : port CAT-1 (Enhanced COM), 38400 bps et 2 bits d’arrêt (usine), firmware MAIN 1.08 ou plus récent. RX sur MAIN, TX sur SUB, sans SPLIT. Doppler automatique juste en dessous, sans PTT.",
 "AUTRES POSTES, RX ET TX SÉPARÉS ET RÉCEPTEUR SDR",
-"SDR · Télémesure"
+"SDR · Télémesure",
+"Contributeurs : PY2LGR (essais CAT sur l’ICOM IC-9700 et le Yaesu FTX-1)."
 ]

@@ -582,5 +582,6 @@
 "IC-9700：USB 端口（CI-V A2h），CI-V USB Baud Rate 菜单设为与此处相同。下行在 SUB，上行在 MAIN，由程序开启卫星模式。自动多普勒在下方设置，不操作 PTT。",
 "FTX-1：CAT-1 端口（Enhanced COM），38400 bps、2 个停止位（出厂），MAIN 固件 1.08 或更新。MAIN 接收，SUB 发射，不用 SPLIT。自动多普勒在下方设置，不操作 PTT。",
 "其他电台、独立收发与 SDR 接收机",
-"SDR · 遥测"
+"SDR · 遥测",
+"贡献者：PY2LGR（ICOM IC-9700 和 Yaesu FTX-1 的 CAT 测试）。"
 ]

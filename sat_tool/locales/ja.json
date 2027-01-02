@@ -582,5 +582,6 @@
 "IC-9700：USB ポート（CI-V A2h）、CI-V USB Baud Rate メニューはここと同じ値に。ダウンリンクは SUB、アップリンクは MAIN、サテライトモードはプログラムがオン。自動ドップラーはすぐ下で設定、PTT なし。",
 "FTX-1：CAT-1 ポート（Enhanced COM）、38400 bps・ストップビット 2（工場出荷時）、MAIN ファームウェア 1.08 以降。RX は MAIN、TX は SUB、SPLIT なし。自動ドップラーはすぐ下で設定、PTT なし。",
 "その他の無線機・RX/TX 別機・SDR 受信機",
-"SDR · テレメトリー"
+"SDR · テレメトリー",
+"協力者：PY2LGR（ICOM IC-9700 と Yaesu FTX-1 の CAT テスト）。"
 ]

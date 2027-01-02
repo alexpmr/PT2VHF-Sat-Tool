@@ -1,3 +1,8 @@
+## Próxima versão
+
+- [x] Pedido do operador em 02/01/2027: "coloque como colaborador, PY2LGR". Linha "Colaboradores" na aba Sobre (10
+  idiomas) e seção Colaboradores em www.pt2vhf.com/sat. Sai no programa na próxima versão.
+
 ## v1.11.3 (02/01/2027) — retorno do PY2LGR no IC-9700
 
 Relato do operador: "PY2LGR sugeriu aumentar uma casa decimal pois o ic-9700 mostra uma a mais. Indicou um erro. Ao

@@ -1495,6 +1495,7 @@ class MainWindow(RotorUiMixin, QMainWindow):
         about_layout.addWidget(label("Elementos orbitais: CelesTrak OMM/TLE. Transponders e modos: SatNOGS (créditos e licenças nos provedores)."))
         about_layout.addWidget(label("Satélites em uso (30 dias): relatos dos operadores à AMSAT, https://status.amsat.org (CC BY 4.0)."))
         about_layout.addWidget(label("Site oficial e downloads: https://www.pt2vhf.com/sat · Licença MIT"))
+        about_layout.addWidget(label("Colaboradores: PY2LGR (testes do CAT no ICOM IC-9700 e no Yaesu FTX-1)."))
         btn=QPushButton("Verificar versão");btn.clicked.connect(lambda:self.request_update(manual=True))
         about_layout.addWidget(btn)
         about_layout.addWidget(label("O PT2VHF Sat Tool é 100% gratuito, sem publicidade e sem assinatura. "
