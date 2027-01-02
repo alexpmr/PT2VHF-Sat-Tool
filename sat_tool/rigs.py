@@ -344,7 +344,19 @@ class Icom:
         return len(data) >= 3 and data[0] == 0x1C and data[2] == 0x01
 
     def _set(self, hz: int, mode: str):
-        self._command(0x05, civ_frequency(hz))
+        try:
+            self._command(0x05, civ_frequency(hz))
+        except RuntimeError:
+            # v1.11.3 (teste do PY2LGR): MAIN e SUB não podem ficar na mesma faixa. Ao trocar de um satélite U/V
+            # para um V/U, a faixa pedida está na outra banda e o rádio recusa (NG): troca MAIN/SUB (07 B0) e repete.
+            if not (self.dual_band and self.same_rig and self._band_now):
+                raise
+            band = self._band_now
+            self._command(0x07, b"\xB0")
+            self.log(f"ICOM {self.model}: faixas de MAIN e SUB trocadas (07 B0) para o satélite novo")
+            self._modes = {}
+            self._band(main=(band == "MAIN"))
+            self._command(0x05, civ_frequency(hz))
         code = ICOM_MODES.get(normalize_mode(mode), ICOM_MODES["FM"])
         key = self._band_now if self.dual_band else "VFO"
         if self._modes.get(key) != code:
