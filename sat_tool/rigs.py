@@ -527,7 +527,8 @@ class YaesuText:
             self.read_frequency()
             rid = self._query("ID;")
             self.name = {"0570": "FT-991", "0670": "FT-991A", "0761": "FTDX10", "0681": "FTDX101D",
-                         "0682": "FTDX101MP", "0800": "FT-710", "0650": "FT-891"}.get(rid[2:6], "Yaesu CAT texto")
+                         "0682": "FTDX101MP", "0800": "FT-710", "0650": "FT-891",
+                         "0840": "FTX-1"}.get(rid[2:6], "Yaesu CAT texto")
         except Exception:
             self.disconnect()
             raise
@@ -611,6 +612,8 @@ class FTX1(YaesuText):
     na SUB (FB, MD1), com o TX apontado para a SUB por FT1. O SPLIT do rádio (ST) NÃO é usado: no FTX-1 ele deixa a
     SUB presa em TX e o Doppler do uplink para (Hamlib, issue 1972). Nada muda durante o câmbio (TX;). Sem PTT.
     A MAIN sai do modo memória uma vez (VM000), senão o rádio recusa o FA. Ao desconectar, o TX volta à MAIN (FT0).
+    Comandos conferidos no FTX-1 CAT Operation Reference Manual (Yaesu, 2507-B): FA/FB 9 dígitos (30 kHz–470 MHz),
+    FT0/FT1, MD0/MD1 (mesmos códigos do FT-991), VM000, TX (0/1/2), ID0840; fábrica 38400 bps, 2 stop bits.
     """
     name = "FTX-1"
 
