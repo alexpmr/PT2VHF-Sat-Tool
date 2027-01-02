@@ -525,7 +525,7 @@
 "codice {}",
 "non trovato",
 "Raccomandazione:",
-"Windows non ha permesso di aprire l'RTL-SDR: l'interfaccia 0 probabilmente non usa il driver WinUSB. Clicca \"Prepara RTL-SDR\" (Apparati RX/TX) per far installare il driver, o chiudi l'altro programma che usa il dongle (SDR#, SDR++, HDSDR).",
+"Windows non ha permesso di aprire l'RTL-SDR: l'interfaccia 0 probabilmente non usa il driver WinUSB. Clicca \"Prepara RTL-SDR\" (Impostazioni → Radio) per far installare il driver, o chiudi l'altro programma che usa il dongle (SDR#, SDR++, HDSDR).",
 "Nessun permesso per l'RTL-SDR. Installa la regola udev inclusa nel pacchetto (linux/rtl-sdr.rules in /etc/udev/rules.d/) e blocca il modulo dvb_usb_rtl28xxu",
 "Impossibile aprire l'RTL-SDR: {}",
 "Nessun RTL-SDR connesso",

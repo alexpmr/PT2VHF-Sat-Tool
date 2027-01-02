@@ -28,7 +28,7 @@ ASYNC_QUEUE_BLOCKS = 20      # até 2 s de IQ esperando a demodulação
 RTL_IDS = {(0x0BDA, 0x2838), (0x0BDA, 0x2832)}
 
 ZADIG_HELP = ("O Windows não deixou abrir o RTL-SDR: a interface 0 provavelmente não usa o driver WinUSB. "
-              "Clique em \"Preparar RTL-SDR\" (Equipamentos RX/TX) para o programa instalar o driver, ou feche "
+              "Clique em \"Preparar RTL-SDR\" (Configurações → Rádio) para o programa instalar o driver, ou feche "
               "outro programa que esteja usando o dongle (SDR#, SDR++, HDSDR).")
 LINUX_HELP = ("Sem permissão para o RTL-SDR. Instale a regra udev incluída no pacote "
               "(linux/rtl-sdr.rules em /etc/udev/rules.d/) e bloqueie o módulo dvb_usb_rtl28xxu; reconecte.")

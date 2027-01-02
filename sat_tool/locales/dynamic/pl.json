@@ -525,7 +525,7 @@
 "kod {}",
 "nie znaleziono",
 "Zalecenie:",
-"Windows nie pozwolił otworzyć RTL-SDR: interfejs 0 prawdopodobnie nie używa sterownika WinUSB. Kliknij „Przygotuj RTL-SDR\" (Urządzenia RX/TX), aby program zainstalował sterownik, lub zamknij inny program używający klucza (SDR#, SDR++, HDSDR).",
+"Windows nie pozwolił otworzyć RTL-SDR: interfejs 0 prawdopodobnie nie używa sterownika WinUSB. Kliknij „Przygotuj RTL-SDR\" (Ustawienia → Radio), aby program zainstalował sterownik, lub zamknij inny program używający klucza (SDR#, SDR++, HDSDR).",
 "Brak uprawnień do RTL-SDR. Zainstaluj regułę udev z pakietu (linux/rtl-sdr.rules w /etc/udev/rules.d/) i zablokuj moduł dvb_usb_rtl28xxu",
 "Nie można otworzyć RTL-SDR: {}",
 "Brak podłączonego RTL-SDR",

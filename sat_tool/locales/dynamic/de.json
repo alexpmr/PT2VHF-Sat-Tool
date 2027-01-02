@@ -525,7 +525,7 @@
 "Code {}",
 "nicht gefunden",
 "Empfehlung:",
-"Windows ließ den RTL-SDR nicht öffnen: Schnittstelle 0 nutzt vermutlich nicht den WinUSB-Treiber. \"RTL-SDR vorbereiten\" (RX/TX-Geräte) klicken, damit das Programm den Treiber installiert, oder das andere Programm schließen, das den Dongle nutzt (SDR#, SDR++, HDSDR).",
+"Windows ließ den RTL-SDR nicht öffnen: Schnittstelle 0 nutzt vermutlich nicht den WinUSB-Treiber. \"RTL-SDR vorbereiten\" (Einstellungen → Funkgerät) klicken, damit das Programm den Treiber installiert, oder das andere Programm schließen, das den Dongle nutzt (SDR#, SDR++, HDSDR).",
 "Keine Berechtigung für den RTL-SDR. Die mitgelieferte udev-Regel installieren (linux/rtl-sdr.rules nach /etc/udev/rules.d/) und das Modul dvb_usb_rtl28xxu sperren",
 "RTL-SDR konnte nicht geöffnet werden: {}",
 "Kein RTL-SDR angeschlossen",

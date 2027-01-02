@@ -578,5 +578,9 @@
 "SAT Tool anche per Android",
 "PT2VHF Sat Tool ha una versione per smartphone e tablet Android, con passaggi, Doppler, rotore e ricevitore RTL-SDR. Scaricala gratis dal sito ufficiale.",
 "Non mostrare più",
-"Scarica per Android"
+"Scarica per Android",
+"IC-9700: porta USB (CI-V A2h), menu CI-V USB Baud Rate uguale a questo. Downlink su SUB, uplink su MAIN, modo satellite attivato dal programma. Doppler automatico subito sotto, senza PTT.",
+"FTX-1: porta CAT-1 (Enhanced COM), 38400 bps e 2 bit di stop (fabbrica), firmware MAIN 1.08 o successivo. RX su MAIN, TX su SUB, senza SPLIT. Doppler automatico subito sotto, senza PTT.",
+"ALTRE RADIO, RX E TX SEPARATI E RICEVITORE SDR",
+"SDR · Telemetria"
 ]

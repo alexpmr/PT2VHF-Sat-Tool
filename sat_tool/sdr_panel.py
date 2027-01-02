@@ -464,7 +464,7 @@ class SdrPanel(QWidget):
         g.addWidget(open_diag, 14, 3)
         if self.cfg.get("rx_audio_debug", False):
             QTimer.singleShot(0, lambda: self.rx_debug_enable.setChecked(True))
-        tabs.addTab(self._scroll(eq), "Equipamentos RX/TX")
+        self.equipment_page = eq   # v1.11.2: vai para Configurações → Rádio (a janela principal põe lá)
         self._fill_audio_devices()
         self._fill_ports()
 
@@ -1401,7 +1401,7 @@ class SdrPanel(QWidget):
 
 
 def make_dock(window) -> tuple[QDockWidget, SdrPanel]:
-    dock = QDockWidget("SDR · Equipamentos RX/TX · Telemetria", window)
+    dock = QDockWidget("SDR · Telemetria", window)
     dock.setObjectName("sdr_dock")
     panel = SdrPanel(window)
     dock.setWidget(panel)
