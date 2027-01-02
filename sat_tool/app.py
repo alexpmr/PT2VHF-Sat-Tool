@@ -4802,6 +4802,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
     def background_error(self,key,message):
         self.pending_jobs.discard(key)
         self.log(f'Falha {key}: {message}')
+        if key=="rig" and getattr(self,"sdr_panel",None) is not None:
+            self.sdr_panel.rig_failed(message)
         if self.rotor_failed(key,message):
             return
         if key in ("geo-ip","geo-gps"):
@@ -5327,6 +5329,12 @@ class MainWindow(RotorUiMixin, QMainWindow):
             QMessageBox.warning(self,"CAT",f"{model} não respondeu em {port} {baud}.\n\n{panel.rig_status.text()}");return
         self.radio_label.setText(f"CAT: {rig.name} em {port} {baud} · Doppler pelo painel de equipamentos")
         self.log(f"{model} conectado pela aba Configurações → Rádio ({port} {baud})")
+        if (model=="IC-9700" and self.config.values.get("frequency_style","radio10")=="radio10"
+                and not self.config.values.get("freq_1hz_auto_done")):
+            # v1.11.3 (sugestão do PY2LGR): o IC-9700 mostra 1 Hz; uma vez só, para respeitar a escolha do operador
+            self.config.values["freq_1hz_auto_done"]=True
+            self.freq_style_combo.setCurrentIndex(max(0,self.freq_style_combo.findData("radio1")))
+            self.log("Formato de frequência: 1 Hz, igual ao display do IC-9700 (Configurações → Aparência)")
         if not panel.rig_doppler.isChecked():
             panel.rig_doppler.setChecked(True)   # pede a confirmação do operador
 

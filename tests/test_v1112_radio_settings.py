@@ -51,6 +51,7 @@ def test_radio_settings_page_holds_every_radio_and_connects_ic9700_and_ftx1():
             assert panel.rig_doppler.isChecked() and not w.radio.connected
             c=w.config.values
             assert c["radio_model"]=="IC-9700" and c["rx_device"]=="IC-9700" and c["icom_address"]==0xA2
+            assert c["frequency_style"]=="radio1" and c["freq_1hz_auto_done"]      # v1.11.3: 1 Hz como o IC-9700
             panel.disconnect_rigs()
             w.radio_brand.setCurrentText("Yaesu"); app.processEvents()
             assert w.radio_model.currentText()=="FTX-1" and w.baud_combo.currentText()=="38400"

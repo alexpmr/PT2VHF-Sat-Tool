@@ -1,3 +1,25 @@
+## v1.11.3 (02/01/2027) — retorno do PY2LGR no IC-9700
+
+Relato do operador: "PY2LGR sugeriu aumentar uma casa decimal pois o ic-9700 mostra uma a mais. Indicou um erro. Ao
+mudar de satélite, ele não atualiza a mudança de frequência com dopler ao vivo no rádio." (vídeos com JO-97, AO-27, AO-7)
+
+- [x] **Troca de satélite no IC-9700**: nos vídeos, depois do JO-97 (U/V: MAIN 435 TX, SUB 145 RX) o AO-27 (V/U) não
+  chegava ao rádio (continuava em 435,115 / 145,863 CW), e o AO-7 (U/V, como o JO-97) funcionava. MAIN e SUB não
+  ficam na mesma faixa: o rádio recusa o 05 (NG) e o Doppler parava. Agora, no NG, o programa troca as faixas de
+  MAIN e SUB (07 B0), escolhe a banda de novo e repete a frequência. Teste: tests/test_v1113_ic9700_band_swap.py.
+- [x] **Uma casa decimal a mais**: o formato 1 Hz já existia (Configurações → Aparência → Formato de frequência,
+  426.252.120 MHz). Ao conectar o IC-9700 por Configurações → Rádio, o programa passa para 1 Hz uma vez
+  (config `freq_1hz_auto_done`), sem desfazer se o operador voltar para 10 Hz.
+- [x] **Log do PY2LGR (02/01/2027)** confirmou: 11.148 "ICOM recusou o comando 05h (NG)" logo depois de 07 D1 (SUB) com
+  437,777 MHz, com a MAIN já em UHF. Ele também confirmou que invertendo as bandas no rádio volta a sincronizar.
+- [x] **Porta perdida**: no mesmo log, com o cabo/rádio desligado, "WriteFile failed" a cada passo, sem fim. Agora três
+  falhas seguidas da porta desconectam os equipamentos e avisam (o NG do rádio não conta).
+- [x] **Fora da faixa** (áudio do PY2LGR): no SO-50 "V FM RX Only" o programa mandava ~149,023 MHz, e o IC-9700 vai até
+  148 MHz. Agora a frequência fora das faixas do IC-9700 não é enviada (aviso uma vez por faixa) e a troca MAIN/SUB
+  é desfeita se o rádio recusar de novo, para não inverter a cada passo.
+- Publicação autorizada pelo operador em 02/01/2027: "quando quiser, pode atualizar..".
+- [ ] PY2LGR conferir no rádio a troca U/V ↔ V/U (log CI-V com "07 B0") e o FTX-1.
+
 ## v1.11.2 (02/01/2027) — tudo do rádio em Configurações → Rádio
 
 Relato do operador depois da v1.11.1: "no pc, configurações, rádio, ainda só aparece kenwood ts2000"; "ficou confuso

@@ -165,7 +165,9 @@ ICOM_ADDRESSES = {
 # v1.9.4: rádios com duas bandas (MAIN/SUB). RX e TX no mesmo rádio: SUB = RX (downlink), MAIN = TX (uplink),
 # como no modo satélite deles. O split VFO A/B não serve: não cruza 145/435 MHz nesses rádios.
 ICOM_DUAL_BAND = {"IC-9700", "IC-910", "IC-9100", "IC-820", "IC-821", "IC-970"}
-ICOM_SAT_MODE = {"IC-9700", "IC-910", "IC-9100"}      # aceitam ligar o modo satélite por CI-V (16 5A)
+ICOM_SAT_MODE = {"IC-9700", "IC-910", "IC-9100"}
+# v1.11.3 (PY2LGR): faixas do IC-9700; fora delas o rádio recusa e não adianta trocar MAIN/SUB
+ICOM_BAND_LIMITS = {"IC-9700": ((144_000_000, 148_000_000), (420_000_000, 450_000_000), (1_240_000_000, 1_300_000_000))}      # aceitam ligar o modo satélite por CI-V (16 5A)
 
 
 def icom_model_for_address(address: int) -> str:
@@ -343,8 +345,32 @@ class Icom:
             return None   # IC-746 e outros mais antigos não têm 1C 00: não bloqueia
         return len(data) >= 3 and data[0] == 0x1C and data[2] == 0x01
 
+    def supports(self, hz: int) -> bool:
+        """False quando a frequência está fora das faixas conhecidas do modelo (só o IC-9700 tem a tabela)."""
+        limits = ICOM_BAND_LIMITS.get(self.model)
+        return not limits or any(lo <= int(hz) <= hi for lo, hi in limits)
+
     def _set(self, hz: int, mode: str):
-        self._command(0x05, civ_frequency(hz))
+        if not self.supports(hz):
+            raise ValueError(f"{hz / 1e6:.3f} MHz fora das faixas do {self.model}")
+        try:
+            self._command(0x05, civ_frequency(hz))
+        except RuntimeError:
+            # v1.11.3 (teste do PY2LGR): MAIN e SUB não podem ficar na mesma faixa. Ao trocar de um satélite U/V
+            # para um V/U, a faixa pedida está na outra banda e o rádio recusa (NG): troca MAIN/SUB (07 B0) e repete.
+            if not (self.dual_band and self.same_rig and self._band_now):
+                raise
+            band = self._band_now
+            self._command(0x07, b"\xB0")
+            self.log(f"ICOM {self.model}: faixas de MAIN e SUB trocadas (07 B0) para o satélite novo")
+            self._modes = {}
+            self._band(main=(band == "MAIN"))
+            try:
+                self._command(0x05, civ_frequency(hz))
+            except RuntimeError:
+                self._command(0x07, b"\xB0")    # não era a faixa: desfaz a troca, para não inverter a cada passo
+                self._band(main=(band == "MAIN"))
+                raise
         code = ICOM_MODES.get(normalize_mode(mode), ICOM_MODES["FM"])
         key = self._band_now if self.dual_band else "VFO"
         if self._modes.get(key) != code:

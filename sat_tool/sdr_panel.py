@@ -1157,6 +1157,8 @@ class SdrPanel(QWidget):
             return
         jobs = []
         same = self.rx_rig is not None and self.rx_rig is self.tx_rig
+        warned = getattr(self, "_range_warned", set())
+        self._range_warned = warned
         rx_mode = rigs.normalize_mode(snap["rx_mode"])
         if self.rx_rig and self.dispatch.due("rx", snap["rx_hz"], rx_mode):
             jobs.append(("rx", self.rx_rig, snap["rx_hz"], rx_mode))
@@ -1164,6 +1166,21 @@ class SdrPanel(QWidget):
         tx_mode = rigs.normalize_mode(snap["tx_mode"])
         if self.tx_rig and tx_hz and self.dispatch.due("tx", tx_hz, tx_mode):
             jobs.append(("tx", self.tx_rig, tx_hz, tx_mode))
+        kept = []
+        for job in jobs:
+            role, rig, hz = job[0], job[1], job[2]
+            supports = getattr(rig, "supports", None)
+            if supports is not None and not supports(hz):
+                key = (role, int(hz) // 1_000_000)
+                if key not in warned:   # avisa uma vez por faixa, sem repetir o comando a cada passo
+                    warned.add(key)
+                    model = getattr(rig, "model", "") or rig.name
+                    msg = f"{role.upper()} {hz / 1e6:.3f} MHz fora das faixas do {model}: não enviado ao rádio."
+                    self.rig_status.setText(msg)
+                    self.w.log(msg)
+                continue
+            kept.append(job)
+        jobs = kept
         if not jobs:
             return
 
@@ -1175,7 +1192,26 @@ class SdrPanel(QWidget):
             return done
         self.w.background("rig", work)
 
+    # v1.11.3 (log do PY2LGR): com o cabo/rádio desligado o Windows responde "WriteFile failed" a cada passo,
+    # para sempre. Três falhas seguidas da porta (não um NG do rádio) desconectam e avisam o operador.
+    PORT_ERRORS = ("WriteFile failed", "ReadFile failed", "handle is invalid", "hEvent", "byref()",
+                   "has no attribute 'read'", "has no attribute 'write'", "ClearCommError", "desconectado")
+
+    def rig_failed(self, message):
+        text = str(message)
+        if not any(p in text for p in self.PORT_ERRORS):
+            self._rig_port_errors = 0
+            return
+        self._rig_port_errors = getattr(self, "_rig_port_errors", 0) + 1
+        if self._rig_port_errors < 3 or not (self.rx_rig or self.tx_rig):
+            return
+        self._rig_port_errors = 0
+        self.disconnect_rigs()
+        self.rig_status.setText("Porta do rádio perdida (cabo USB ou rádio desligado): equipamentos desconectados.")
+        self.w.log("Equipamentos desconectados: a porta serial parou de responder. Reconecte em Configurações → Rádio.")
+
     def rig_result(self, done):
+        self._rig_port_errors = 0
         for role, hz, mode, ok in done:
             if ok:
                 self.dispatch.mark(role, hz, mode)
