@@ -305,7 +305,7 @@
 "TELEMETRIA ORBITALE",
 "TEMA DEL PROGRAMMA",
 "TLE / EFFEMERIDI ORBITALI",
-"Il TS-2000 continua con l’Auto CAT della scheda Operazione. RX e TX sulla stessa radio: l’FT-847 usa il modo SAT; ICOM IC-9700/910/9100/821 usano SUB (RX) e MAIN (TX); FT-817 e Yaesu CAT testo usano lo split (RX su VFO A, TX su VFO B).",
+"Il TS-2000 continua con l’Auto CAT della scheda Operazione. RX e TX sulla stessa radio: l’FT-847 usa il modo SAT; ICOM IC-9700/910/9100/821 usano SUB (RX) e MAIN (TX); l’FTX-1 usa MAIN (RX) e SUB (TX); FT-817 e Yaesu CAT testo usano lo split (RX su VFO A, TX su VFO B).",
 "TX (uplink)",
 "TX / UPLINK\n— MHz",
 "Dimensione carattere",
@@ -572,5 +572,7 @@
 "Video (MP4)",
 "Insieme all'audio, registra un MP4 con la cascata e i dati del passaggio (satellite, elevazione, frequenza, tempo al LOS), pronto per WhatsApp",
 "Registrazioni…",
-"Riprodurre, rinominare, eliminare, salvare con nome e condividere le registrazioni"
+"Riprodurre, rinominare, eliminare, salvare con nome e condividere le registrazioni",
+"ICOM IC-9700 (modo satellite: SUB = RX, MAIN = TX; CI-V A2h)",
+"Yaesu FTX-1 Field/Optima (RX su MAIN, TX su SUB, CAT-1 8N2)"
 ]

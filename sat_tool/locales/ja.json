@@ -305,7 +305,7 @@
 "軌道テレメトリー",
 "プログラムのテーマ",
 "TLE / 軌道要素",
-"TS-2000 は引き続き運用タブの Auto CAT を使用します。同じ無線機で RX と TX：FT-847 は SAT モード、ICOM IC-9700/910/9100/821 は SUB（RX）と MAIN（TX）、FT-817 と Yaesu テキスト CAT はスプリット（RX は VFO A、TX は VFO B）を使用します。",
+"TS-2000 は引き続き運用タブの Auto CAT を使用します。同じ無線機で RX と TX：FT-847 は SAT モード、ICOM IC-9700/910/9100/821 は SUB（RX）と MAIN（TX）、FTX-1 は MAIN（RX）と SUB（TX）、FT-817 と Yaesu テキスト CAT はスプリット（RX は VFO A、TX は VFO B）を使用します。",
 "TX（アップリンク）",
 "TX / UPLINK\n— MHz",
 "フォントサイズ",
@@ -572,5 +572,7 @@
 "動画 (MP4)",
 "音声と一緒に、ウォーターフォールとパス情報 (衛星、仰角、周波数、LOSまでの時間) を入れたMP4を録画し、WhatsAppでそのまま送れます",
 "録音一覧…",
-"録音の再生、名前の変更、削除、名前を付けて保存、共有"
+"録音の再生、名前の変更、削除、名前を付けて保存、共有",
+"ICOM IC-9700（サテライトモード：SUB = RX、MAIN = TX、CI-V A2h）",
+"Yaesu FTX-1 Field/Optima（RX は MAIN、TX は SUB、CAT-1 8N2）"
 ]

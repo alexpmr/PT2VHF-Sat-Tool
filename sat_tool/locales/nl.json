@@ -305,7 +305,7 @@
 "BAANTELEMETRIE",
 "PROGRAMMATHEMA",
 "TLE / BAANGEGEVENS",
-"De TS-2000 blijft Auto CAT van het tabblad Bediening gebruiken. RX en TX op dezelfde radio: de FT-847 gebruikt de SAT-modus; ICOM IC-9700/910/9100/821 gebruiken SUB (RX) en MAIN (TX); de FT-817 en Yaesu tekst-CAT gebruiken split (RX op VFO A, TX op VFO B).",
+"De TS-2000 blijft Auto CAT van het tabblad Bediening gebruiken. RX en TX op dezelfde radio: de FT-847 gebruikt de SAT-modus; ICOM IC-9700/910/9100/821 gebruiken SUB (RX) en MAIN (TX); de FTX-1 gebruikt MAIN (RX) en SUB (TX); de FT-817 en Yaesu tekst-CAT gebruiken split (RX op VFO A, TX op VFO B).",
 "TX (uplink)",
 "TX / UPLINK\n— MHz",
 "Lettergrootte",
@@ -572,5 +572,7 @@
 "Video (MP4)",
 "Samen met de audio wordt een MP4 opgenomen met de waterval en de passagegegevens (satelliet, elevatie, frequentie, tijd tot LOS), klaar voor WhatsApp",
 "Opnamen…",
-"Opnamen afspelen, hernoemen, verwijderen, opslaan als en delen"
+"Opnamen afspelen, hernoemen, verwijderen, opslaan als en delen",
+"ICOM IC-9700 (satellietmodus: SUB = RX, MAIN = TX; CI-V A2h)",
+"Yaesu FTX-1 Field/Optima (RX op MAIN, TX op SUB, CAT-1 8N2)"
 ]

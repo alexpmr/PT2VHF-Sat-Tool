@@ -404,6 +404,7 @@ class SdrPanel(QWidget):
         g.addWidget(self.rig_doppler, 4, 1, 1, 3)
         self.rig_status = QLabel("TS-2000 continua com o Auto CAT da aba Operação. RX e TX no mesmo rádio: "
                                  "FT-847 usa o modo SAT; ICOM IC-9700/910/9100/821 usam SUB (RX) e MAIN (TX); "
+                                 "FTX-1 usa MAIN (RX) e SUB (TX); "
                                  "FT-817 e Yaesu CAT texto usam split (RX no VFO A, TX no VFO B).")
         self.rig_status.setWordWrap(True); self.rig_status.setStyleSheet("color:#a8cee0;font-size:11px")
         g.addWidget(self.rig_status, 5, 0, 1, 4)
@@ -1052,6 +1053,17 @@ class SdrPanel(QWidget):
                 elif kind == "ICOM":
                     rig = rigs.Icom(self.w.log, int(self.cfg.get("icom_address", rigs.ICOM_ADDRESSES["IC-746"])))
                     rig.connect(self.cfg["ft817_port"], self.cfg["ft817_baud"])
+                elif kind == "IC-9700":
+                    # v1.11.1: atalho do IC-9700 (PY2LGR): endereço de fábrica A2h, a não ser que o operador
+                    # tenha escolhido o IC-9700 com outro endereço na lista ICOM
+                    address = int(self.cfg.get("icom_address", 0))
+                    if rigs.icom_model_for_address(address) != "IC-9700":
+                        address = rigs.ICOM_ADDRESSES["IC-9700"]
+                    rig = rigs.Icom(self.w.log, address, model="IC-9700")
+                    rig.connect(self.cfg["ft817_port"], self.cfg["ft817_baud"])
+                elif kind == "FTX-1":
+                    rig = rigs.FTX1(self.w.log)
+                    rig.connect(self.cfg["ft817_port"], self.cfg["ft817_baud"])
                 elif kind == "KENWOOD":
                     rig = rigs.KenwoodText(self.w.log)
                     rig.connect(self.cfg["ft817_port"], self.cfg["ft817_baud"])
@@ -1072,6 +1084,8 @@ class SdrPanel(QWidget):
                 rig.use_same_rig(same)
         if same and getattr(self.rx_rig, "dual_band", False):
             msgs.append("RX na SUB, TX na MAIN")
+        elif same and isinstance(self.rx_rig, rigs.FTX1):
+            msgs.append("RX na MAIN, TX na SUB (FT1), sem SPLIT")
         elif same and isinstance(self.rx_rig, rigs.FT847):
             msgs.append("modo SAT: RX = SAT RX, TX = SAT TX")
         elif same and isinstance(self.rx_rig, rigs.YaesuText):

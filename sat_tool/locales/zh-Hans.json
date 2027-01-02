@@ -305,7 +305,7 @@
 "轨道遥测",
 "程序主题",
 "TLE / 轨道星历",
-"TS-2000 继续使用“操作”标签页的 Auto CAT。同一台电台收发：FT-847 使用 SAT 模式；ICOM IC-9700/910/9100/821 使用 SUB（接收）和 MAIN（发射）；FT-817 和 Yaesu 文本 CAT 使用异频（接收在 VFO A，发射在 VFO B）。",
+"TS-2000 继续使用“操作”标签页的 Auto CAT。同一台电台收发：FT-847 使用 SAT 模式；ICOM IC-9700/910/9100/821 使用 SUB（接收）和 MAIN（发射）；FTX-1 使用 MAIN（接收）和 SUB（发射）；FT-817 和 Yaesu 文本 CAT 使用异频（接收在 VFO A，发射在 VFO B）。",
 "TX（上行）",
 "TX / UPLINK\n— MHz",
 "字体大小",
@@ -572,5 +572,7 @@
 "视频 (MP4)",
 "与音频一起录制包含瀑布图和过境数据（卫星、仰角、频率、距LOS时间）的MP4，可直接用于WhatsApp",
 "录音…",
-"播放、重命名、删除、另存为和分享录音"
+"播放、重命名、删除、另存为和分享录音",
+"ICOM IC-9700（卫星模式：SUB = 接收，MAIN = 发射；CI-V A2h）",
+"Yaesu FTX-1 Field/Optima（MAIN 接收，SUB 发射，CAT-1 8N2）"
 ]

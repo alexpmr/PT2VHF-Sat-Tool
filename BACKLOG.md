@@ -1,3 +1,26 @@
+## Próxima versão (pedido de 02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1
+
+Pedido do operador em 02/01/2027: "versão pc, inclua controle de cat para o ic-9700 e FTX1.. colaboração do PY2LGR
+que irá testar". Versão ainda não numerada nem publicada (aguarda o teste do PY2LGR e o pedido de versão nova).
+
+- [x] **IC-9700** com entrada própria na lista de equipamentos (RX e TX): CI-V A2h (ou o endereço escolhido na lista
+  ICOM, se for de IC-9700). Mesmo rádio no RX e no TX: SUB = downlink, MAIN = uplink, modo satélite ligado por CI-V
+  (16 5A 01) só se a leitura (16 5A) disser que está desligado. A banda (07 D0/D1) é escolhida antes de cada
+  frequência (se o operador apertar MAIN/SUB no rádio, o Doppler não cai na banda errada); o modo (06) só vai quando
+  muda, por banda, em vez de a cada passo do Doppler (vale para todos os ICOM). Velocidade: a do menu
+  CI-V USB Baud Rate (Auto aceita qualquer uma; 115200 recomendado). Com "CI-V USB Echo Back" ligado ou desligado.
+- [x] **Yaesu FTX-1 Field/Optima** (`rigs.FTX1`): porta **CAT-1** (Enhanced COM), 8N2, velocidade do menu CAT-1 RATE
+  (38400 sugerido), firmware MAIN 1.08 ou mais novo (exigência da Yaesu para o CAT). Mesmo rádio: RX na MAIN
+  (FA/MD0), TX na SUB (FT1 + FB/MD1). O SPLIT do rádio (ST) não é usado: no FTX-1 ele deixa a SUB presa em TX e o
+  Doppler do uplink para (relato no Hamlib, issue 1972). Não há full duplex: nada é mudado durante o câmbio (TX;).
+  Ao conectar, a MAIN sai do modo memória (VM000). Ao desconectar, o TX volta à MAIN (FT0). Sem PTT. O ID devolvido
+  pelo rádio vai para o log.
+- Testes: tests/test_v1111_ic9700_ftx1.py (simuladores do barramento CI-V e do CAT texto). Textos nos 10 idiomas.
+- [ ] **Teste em hardware pelo PY2LGR**: IC-9700 (FM SO-50/AO-91 e SSB RS-44/IO-117, conferir modo satélite, SUB/MAIN
+  e que o filtro não muda a cada passo) e FTX-1 (conferir o ID no log, FT1/MD1 na SUB, se a SUB aceita FB e MD1 fora do
+  TX e se o TX sai na SUB sem ligar o SPLIT). Sem manual de CAT da Yaesu à mão aqui: comandos tirados do Hamlib 4.7
+  (FTX-1 Beta) e de relatos de usuários; ajustar pelo log CI-V/CAT que ele mandar.
+
 ## v1.11.0 (30/12/2026) — gravador do SDR com vídeo, elevação e tempo restante, paridade com o Android
 
 Pedidos do operador: 29/12/2026 ("backlog todos": gravador do áudio do SDR com salvar e compartilhar; elevação
