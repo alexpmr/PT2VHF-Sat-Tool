@@ -1,7 +1,7 @@
-## Próxima versão (pedido de 02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1
+## v1.11.1 (02/01/2027) — CAT do IC-9700 e do Yaesu FTX-1
 
 Pedido do operador em 02/01/2027: "versão pc, inclua controle de cat para o ic-9700 e FTX1.. colaboração do PY2LGR
-que irá testar". Versão ainda não numerada nem publicada (aguarda o teste do PY2LGR e o pedido de versão nova).
+que irá testar". Versão nova pedida no mesmo dia: "para todos, todas as plataformas".
 
 - [x] **IC-9700** com entrada própria na lista de equipamentos (RX e TX): CI-V A2h (ou o endereço escolhido na lista
   ICOM, se for de IC-9700). Mesmo rádio no RX e no TX: SUB = downlink, MAIN = uplink, modo satélite ligado por CI-V
