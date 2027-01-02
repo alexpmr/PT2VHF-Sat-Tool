@@ -4802,6 +4802,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
     def background_error(self,key,message):
         self.pending_jobs.discard(key)
         self.log(f'Falha {key}: {message}')
+        if key=="rig" and getattr(self,"sdr_panel",None) is not None:
+            self.sdr_panel.rig_failed(message)
         if self.rotor_failed(key,message):
             return
         if key in ("geo-ip","geo-gps"):

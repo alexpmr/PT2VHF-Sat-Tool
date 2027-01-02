@@ -10,6 +10,10 @@ mudar de satélite, ele não atualiza a mudança de frequência com dopler ao vi
 - [x] **Uma casa decimal a mais**: o formato 1 Hz já existia (Configurações → Aparência → Formato de frequência,
   426.252.120 MHz). Ao conectar o IC-9700 por Configurações → Rádio, o programa passa para 1 Hz uma vez
   (config `freq_1hz_auto_done`), sem desfazer se o operador voltar para 10 Hz.
+- [x] **Log do PY2LGR (02/01/2027)** confirmou: 11.148 "ICOM recusou o comando 05h (NG)" logo depois de 07 D1 (SUB) com
+  437,777 MHz, com a MAIN já em UHF. Ele também confirmou que invertendo as bandas no rádio volta a sincronizar.
+- [x] **Porta perdida**: no mesmo log, com o cabo/rádio desligado, "WriteFile failed" a cada passo, sem fim. Agora três
+  falhas seguidas da porta desconectam os equipamentos e avisam (o NG do rádio não conta).
 - [ ] PY2LGR conferir no rádio a troca U/V ↔ V/U (log CI-V com "07 B0") e o FTX-1.
 
 ## v1.11.2 (02/01/2027) — tudo do rádio em Configurações → Rádio

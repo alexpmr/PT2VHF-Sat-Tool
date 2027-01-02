@@ -57,3 +57,20 @@ def test_other_icom_errors_are_not_hidden():
     except RuntimeError:
         pass
     assert not any(f[4] == 0x07 and f[5:-1] == b"\xB0" for f in bus.written)
+
+
+def test_lost_serial_port_disconnects_equipment_after_three_errors():
+    import types
+    from sat_tool.sdr_panel import SdrPanel
+    calls = []
+    panel = types.SimpleNamespace(rx_rig=object(), tx_rig=None, PORT_ERRORS=SdrPanel.PORT_ERRORS,
+                                  disconnect_rigs=lambda: calls.append("off"),
+                                  rig_status=types.SimpleNamespace(setText=lambda t: calls.append(t)),
+                                  w=types.SimpleNamespace(log=lambda t: None))
+    fail = lambda m: SdrPanel.rig_failed(panel, m)
+    fail("ICOM recusou o comando 05h (NG)")      # NG do rádio não conta
+    fail("WriteFile failed (PermissionError(13, 'The device does not recognize the command.', None, 22))")
+    fail("WriteFile failed (PermissionError(13, 'The device does not recognize the command.', None, 22))")
+    assert not calls
+    fail("WriteFile failed (PermissionError(13, 'The device does not recognize the command.', None, 22))")
+    assert calls[0] == "off" and "Porta do rádio perdida" in calls[1]

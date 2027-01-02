@@ -1175,7 +1175,26 @@ class SdrPanel(QWidget):
             return done
         self.w.background("rig", work)
 
+    # v1.11.3 (log do PY2LGR): com o cabo/rádio desligado o Windows responde "WriteFile failed" a cada passo,
+    # para sempre. Três falhas seguidas da porta (não um NG do rádio) desconectam e avisam o operador.
+    PORT_ERRORS = ("WriteFile failed", "ReadFile failed", "handle is invalid", "hEvent", "byref()",
+                   "has no attribute 'read'", "has no attribute 'write'", "ClearCommError", "desconectado")
+
+    def rig_failed(self, message):
+        text = str(message)
+        if not any(p in text for p in self.PORT_ERRORS):
+            self._rig_port_errors = 0
+            return
+        self._rig_port_errors = getattr(self, "_rig_port_errors", 0) + 1
+        if self._rig_port_errors < 3 or not (self.rx_rig or self.tx_rig):
+            return
+        self._rig_port_errors = 0
+        self.disconnect_rigs()
+        self.rig_status.setText("Porta do rádio perdida (cabo USB ou rádio desligado): equipamentos desconectados.")
+        self.w.log("Equipamentos desconectados: a porta serial parou de responder. Reconecte em Configurações → Rádio.")
+
     def rig_result(self, done):
+        self._rig_port_errors = 0
         for role, hz, mode, ok in done:
             if ok:
                 self.dispatch.mark(role, hz, mode)
