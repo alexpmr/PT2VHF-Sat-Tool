@@ -18,8 +18,8 @@ que irá testar". Versão ainda não numerada nem publicada (aguarda o teste do 
 - Testes: tests/test_v1111_ic9700_ftx1.py (simuladores do barramento CI-V e do CAT texto). Textos nos 10 idiomas.
 - [ ] **Teste em hardware pelo PY2LGR**: IC-9700 (FM SO-50/AO-91 e SSB RS-44/IO-117, conferir modo satélite, SUB/MAIN
   e que o filtro não muda a cada passo) e FTX-1 (conferir o ID no log, FT1/MD1 na SUB, se a SUB aceita FB e MD1 fora do
-  TX e se o TX sai na SUB sem ligar o SPLIT). Sem manual de CAT da Yaesu à mão aqui: comandos tirados do Hamlib 4.7
-  (FTX-1 Beta) e de relatos de usuários; ajustar pelo log CI-V/CAT que ele mandar.
+  TX e se o TX sai na SUB sem ligar o SPLIT). Comandos do FTX-1 conferidos no CAT Operation Reference Manual da
+  Yaesu (2507-B): FA/FB, FT, MD0/MD1, VM000, TX e ID0840; ajustar pelo log CI-V/CAT que ele mandar.
 
 ## v1.11.0 (30/12/2026) — gravador do SDR com vídeo, elevação e tempo restante, paridade com o Android
 
