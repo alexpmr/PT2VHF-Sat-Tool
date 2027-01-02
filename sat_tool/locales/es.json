@@ -305,7 +305,7 @@
 "TELEMETRÍA ORBITAL",
 "TEMA DEL PROGRAMA",
 "TLE / EFEMÉRIDES ORBITALES",
-"El TS-2000 sigue con el Auto CAT de la pestaña Operación. RX y TX en el mismo radio: el FT-847 usa el modo SAT; ICOM IC-9700/910/9100/821 usan SUB (RX) y MAIN (TX); el FT-817 y Yaesu CAT texto usan split (RX en VFO A, TX en VFO B).",
+"El TS-2000 sigue con el Auto CAT de la pestaña Operación. RX y TX en el mismo radio: el FT-847 usa el modo SAT; ICOM IC-9700/910/9100/821 usan SUB (RX) y MAIN (TX); el FTX-1 usa MAIN (RX) y SUB (TX); el FT-817 y Yaesu CAT texto usan split (RX en VFO A, TX en VFO B).",
 "TX (uplink)",
 "TX / UPLINK\n— MHz",
 "Tamaño de fuente",
@@ -572,5 +572,11 @@
 "Video (MP4)",
 "Junto con el audio, graba un MP4 con la cascada y los datos del pase (satélite, elevación, frecuencia, tiempo hasta el LOS), listo para WhatsApp",
 "Grabaciones…",
-"Reproducir, renombrar, borrar, guardar como y compartir las grabaciones"
+"Reproducir, renombrar, borrar, guardar como y compartir las grabaciones",
+"ICOM IC-9700 (modo satélite: SUB = RX, MAIN = TX; CI-V A2h)",
+"Yaesu FTX-1 Field/Optima (RX en MAIN, TX en SUB, CAT-1 8N2)",
+"SAT Tool también para Android",
+"PT2VHF Sat Tool tiene versión para móviles y tabletas Android, con pases, Doppler, rotor y receptor RTL-SDR. Descárgala gratis en el sitio oficial.",
+"No volver a mostrar",
+"Descargar para Android"
 ]

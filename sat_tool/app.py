@@ -59,6 +59,7 @@ from .core import (naked_eye_visible, Station, now_utc, make_satellite, position
                    ground_track_between, track_period_bounds)
 
 WELCOME_SECONDS = 10   # v1.7.2: tempo do banner de abertura na tela
+ANDROID_DOWNLOAD_URL = 'https://www.pt2vhf.com/sat#android'   # v1.11.1: aviso da versão Android
 
 
 TOP_BUTTON_WIDTH = 72   # v1.8.0: CAT, SDR e ROTOR com a mesma largura e altura
@@ -317,6 +318,87 @@ class MainWindow(RotorUiMixin, QMainWindow):
             self.log(f"Escala da interface: a tela pede {learned['scale']*100:.0f} % para caber sem rolar; "
                      "vale na próxima abertura (Configurações → Tema → Escala da interface)")
 
+    def show_android_notice(self):
+        """v1.11.1 (pedido 02/01/2027): aviso ao entrar de que existe o SAT Tool para Android, baixado em
+        www.pt2vhf.com/sat. Cartão dentro da janela, como a abertura; "Não mostrar de novo" desliga para sempre."""
+        from .qt_compat import QShortcut, QKeySequence
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QFrame
+        if self.config.values.get("android_notice_hidden"):
+            return None
+        old = getattr(self, 'android_overlay', None)
+        if old is not None:
+            old.close_notice()
+        url = ANDROID_DOWNLOAD_URL
+        overlay = QWidget(self)
+        overlay.setObjectName('androidOverlay')
+        overlay.setAttribute(Qt.WA_StyledBackground, True)
+        overlay.setStyleSheet('#androidOverlay{background:rgba(4,10,18,150)}')
+        outer = QVBoxLayout(overlay)
+        outer.setAlignment(Qt.AlignCenter)
+        card = QFrame(overlay)
+        card.setObjectName('androidCard')
+        card.setStyleSheet('#androidCard{background:#0f1c2c;border:1px solid #f08a24;border-radius:10px}')
+        card.setMaximumWidth(520)
+        outer.addWidget(card, 0, Qt.AlignCenter)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(18, 16, 18, 12)
+        title = QLabel('SAT Tool também para Android')
+        title.setObjectName('androidTitle')
+        title.setStyleSheet('font-size:18px;font-weight:800;color:#ffd7a8')
+        layout.addWidget(title)
+        text = QLabel('O PT2VHF Sat Tool tem versão para celulares e tablets Android, com passagens, Doppler, '
+                      'rotor e receptor RTL-SDR. Baixe grátis no site oficial.')
+        text.setWordWrap(True)
+        text.setStyleSheet('font-size:13px;color:#d6e6f5')
+        layout.addWidget(text)
+        link = QLabel(f'<a href="{url}" style="color:#6cc7ff;font-weight:700;font-size:15px">www.pt2vhf.com/sat</a>')
+        link.setObjectName('androidLink')
+        link.setOpenExternalLinks(True)
+        layout.addWidget(link)
+        never = QCheckBox('Não mostrar de novo')
+        never.setObjectName('androidNever')
+        download = QPushButton('Baixar para Android')
+        download.setObjectName('androidDownload')
+        close = QPushButton('Fechar')
+        close.setObjectName('androidClose')
+
+        def close_notice():
+            if never.isChecked():
+                self.config.values["android_notice_hidden"] = True
+                self.config.save()
+            if getattr(self, 'android_overlay', None) is overlay:
+                self.android_overlay = None
+            overlay.hide()
+            overlay.deleteLater()
+
+        def open_download():
+            QDesktopServices.openUrl(QUrl(url))
+            close_notice()
+
+        download.clicked.connect(open_download)
+        close.clicked.connect(close_notice)
+        overlay.mousePressEvent = lambda event: close_notice()
+        card.mousePressEvent = lambda event: event.accept()
+        esc = QShortcut(QKeySequence('Esc'), overlay)
+        esc.activated.connect(close_notice)
+        overlay.close_notice = close_notice
+        row = QHBoxLayout()
+        row.addWidget(never)
+        row.addStretch(1)
+        row.addWidget(download)
+        row.addWidget(close)
+        layout.addLayout(row)
+        self.android_overlay = overlay
+        if not getattr(self, '_welcome_filter', False):
+            self.installEventFilter(self)
+            self._welcome_filter = True
+        overlay.setGeometry(self.rect())
+        overlay.show()
+        overlay.raise_()
+        download.setFocus()
+        return overlay
+
     def show_official_site_notice(self):
         """Boas-vindas: banner "Powered by www.PT2VHF.com" (v1.7.2), clicável, com link e botão Fechar.
 
@@ -384,6 +466,10 @@ class MainWindow(RotorUiMixin, QMainWindow):
                 self.welcome_overlay = None
             overlay.hide()
             overlay.deleteLater()
+            # v1.11.1: em seguida, o aviso da versão Android (uma vez por abertura, se não foi desligado)
+            if not getattr(self, '_android_notice_done', False):
+                self._android_notice_done = True
+                QTimer.singleShot(300, self.show_android_notice)
 
         def tick():
             countdown.setText(f"\u23f1 {left['s']} s")
@@ -4051,6 +4137,8 @@ class MainWindow(RotorUiMixin, QMainWindow):
         from PySide6.QtCore import QEvent
         if obj is self and event.type()==QEvent.Resize and getattr(self,"welcome_overlay",None) is not None:
             self.welcome_overlay.setGeometry(self.rect())
+        if obj is self and event.type()==QEvent.Resize and getattr(self,"android_overlay",None) is not None:
+            self.android_overlay.setGeometry(self.rect())
         if obj is getattr(getattr(self,"pass_table",None),"viewport",lambda:None)() and event.type()==QEvent.Resize:
             QTimer.singleShot(0,self.fit_pass_columns)
         return super().eventFilter(obj,event)

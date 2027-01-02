@@ -21,6 +21,8 @@ RIG_MODELS = {
     "FT-847": "Yaesu FT-847 (modo SAT, CAT 5 bytes)",
     "YAESU": "Yaesu CAT texto (FT-991/991A, FTDX10, FTDX101, FT-710, FT-891)",
     "ICOM": "ICOM CI-V (IC-9700/910/9100/821 em MAIN/SUB; IC-746, IC-705, IC-7300…)",
+    "IC-9700": "ICOM IC-9700 (modo satélite: SUB = RX, MAIN = TX; CI-V A2h)",
+    "FTX-1": "Yaesu FTX-1 Field/Optima (RX na MAIN, TX na SUB, CAT-1 8N2)",
     "KENWOOD": "Kenwood CAT texto (TS-480, TS-590, TS-890, TS-990, TS-2000 sem SAT…)",
     "RIGCTLD": "Hamlib rigctld (IC-9700, IC-910, FT-847, SDR++/gqrx…)",
     "SDR": "RTL-SDR embutido (somente RX)",
@@ -212,6 +214,8 @@ class Icom:
         self.same_rig = False      # RX e TX no mesmo rádio (definido ao conectar)
         self._sat_tried = False
         self._buf = b""
+        self._band_now = None      # v1.11.1: banda selecionada por último (07 D0/D1), chave do cache de modo
+        self._modes: dict = {}     # v1.11.1: último modo enviado por banda (o 06 reinicia o filtro em alguns rádios)
 
     @property
     def dual_band(self) -> bool:
@@ -222,12 +226,27 @@ class Icom:
         self.same_rig = bool(on)
 
     def _band(self, main: bool):
+        # Sempre envia o 07: o operador pode ter apertado MAIN/SUB no rádio, e o Doppler cairia na banda errada
         self._command(0x07, b"\xD0" if main else b"\xD1")   # seleciona MAIN / SUB
+        self._band_now = "MAIN" if main else "SUB"
+
+    def sat_mode_on(self) -> Optional[bool]:
+        """Lê o estado do modo satélite (16 5A): True/False, ou None se o rádio não respondeu com o dado."""
+        try:
+            data = self._command(0x16, b"\x5A", timeout=0.6)
+        except Exception:
+            return None
+        if len(data) >= 3 and data[0] == 0x16 and data[1] == 0x5A:
+            return data[2] == 0x01
+        return None
 
     def _ensure_sat_mode(self):
         if self._sat_tried or self.model not in ICOM_SAT_MODE:
             return
         self._sat_tried = True
+        if self.sat_mode_on():
+            self.log(f"ICOM {self.model}: modo satélite já estava ligado (MAIN = TX, SUB = RX)")
+            return
         try:
             self._command(0x16, b"\x5A\x01")
             self.log(f"ICOM {self.model}: modo satélite ligado (MAIN = TX, SUB = RX)")
@@ -264,6 +283,7 @@ class Icom:
             except Exception:
                 pass
         self.ser, self.split, self._buf = None, False, b""
+        self._band_now, self._modes, self._sat_tried = None, {}, False
 
     def _frames(self, deadline):
         while time.monotonic() < deadline:
@@ -325,7 +345,11 @@ class Icom:
 
     def _set(self, hz: int, mode: str):
         self._command(0x05, civ_frequency(hz))
-        self._command(0x06, bytes([ICOM_MODES.get(normalize_mode(mode), ICOM_MODES["FM"])]))
+        code = ICOM_MODES.get(normalize_mode(mode), ICOM_MODES["FM"])
+        key = self._band_now if self.dual_band else "VFO"
+        if self._modes.get(key) != code:
+            self._command(0x06, bytes([code]))
+            self._modes[key] = code
 
     def set_rx(self, hz: int, mode: str):
         if self.same_rig and self.dual_band:
@@ -355,9 +379,11 @@ class Icom:
             self.split = True
         self._command(0x07, b"\x01")        # VFO B (TX)
         try:
+            self._modes.pop("VFO", None)    # o modo vale para o VFO em uso: sempre manda no B
             self._set(hz, mode)
         finally:
             self._command(0x07, b"\x00")    # volta ao VFO A (RX)
+            self._modes.pop("VFO", None)
         return True
 
 
@@ -501,7 +527,8 @@ class YaesuText:
             self.read_frequency()
             rid = self._query("ID;")
             self.name = {"0570": "FT-991", "0670": "FT-991A", "0761": "FTDX10", "0681": "FTDX101D",
-                         "0682": "FTDX101MP", "0800": "FT-710", "0650": "FT-891"}.get(rid[2:6], "Yaesu CAT texto")
+                         "0682": "FTDX101MP", "0800": "FT-710", "0650": "FT-891",
+                         "0840": "FTX-1"}.get(rid[2:6], "Yaesu CAT texto")
         except Exception:
             self.disconnect()
             raise
@@ -575,6 +602,71 @@ class YaesuText:
         if code != self.tx_mode:
             self._write(f"SV;MD0{code};SV;")   # modo do VFO-B: troca A/B, ajusta, destroca
             self.tx_mode = code
+        return True
+
+
+class FTX1(YaesuText):
+    """Yaesu FTX-1 Field/Optima (v1.11.1, a pedido do PY2LGR). CAT texto na porta CAT-1 (Enhanced COM), 8N2.
+
+    Rádio de duas bandas (MAIN/SUB) sem full duplex. RX e TX no mesmo rádio: downlink na MAIN (FA, MD0) e uplink
+    na SUB (FB, MD1), com o TX apontado para a SUB por FT1. O SPLIT do rádio (ST) NÃO é usado: no FTX-1 ele deixa a
+    SUB presa em TX e o Doppler do uplink para (Hamlib, issue 1972). Nada muda durante o câmbio (TX;). Sem PTT.
+    A MAIN sai do modo memória uma vez (VM000), senão o rádio recusa o FA. Ao desconectar, o TX volta à MAIN (FT0).
+    Comandos conferidos no FTX-1 CAT Operation Reference Manual (Yaesu, 2507-B): FA/FB 9 dígitos (30 kHz–470 MHz),
+    FT0/FT1, MD0/MD1 (mesmos códigos do FT-991), VM000, TX (0/1/2), ID0840; fábrica 38400 bps, 2 stop bits.
+    """
+    name = "FTX-1"
+
+    def __init__(self, logger=None):
+        super().__init__(logger)
+        self.rig_id = ""
+        self.tx_on_sub = False
+
+    def connect(self, port: str, baud: int = 38400, serial_factory=None):
+        if serial_factory is None:
+            import serial
+            serial_factory = lambda: serial.Serial(port, baudrate=int(baud), bytesize=8, parity="N",
+                                                   stopbits=2, timeout=0.4, write_timeout=0.5)
+        self.ser = serial_factory()
+        try:
+            self.read_frequency()
+            try:
+                self.rig_id = self._query("ID;")[2:-1]
+            except TimeoutError:
+                self.rig_id = ""
+            self._write("VM000;")          # MAIN em VFO (no modo memória o FA é recusado)
+        except Exception:
+            self.disconnect()
+            raise
+        self.name = "FTX-1"
+        self.log(f"Yaesu FTX-1 conectado em {port} {baud} 8N2 (ID {self.rig_id or '?'})")
+
+    def disconnect(self):
+        if self.ser is not None and self.tx_on_sub:
+            try:
+                self._write("FT0;")        # devolve o TX à MAIN
+            except Exception:
+                pass
+        super().disconnect()
+        self.tx_on_sub = False
+
+    def set_tx(self, hz: int, mode: str, same_rig_rx: bool = False):
+        if self.is_transmitting():
+            return False
+        if not (same_rig_rx or self.same_rig):
+            self._write(f"FA{int(hz):09d};MD0{self._mode_code(mode)};")
+            return True
+        cmd = ""
+        if not self.tx_on_sub:
+            cmd += "FT1;"                  # TX na SUB, sem ligar o SPLIT
+            self.tx_on_sub = True
+            self.log("FTX-1: TX na SUB (FT1), RX na MAIN, SPLIT do rádio desligado")
+        cmd += f"FB{int(hz):09d};"
+        code = self._mode_code(mode)
+        if code != self.tx_mode:
+            cmd += f"MD1{code};"           # modo da SUB direto, sem trocar A/B
+            self.tx_mode = code
+        self._write(cmd)
         return True
 
 
